@@ -1,0 +1,201 @@
+<!doctype html><html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RentHub - uy va avto ijara</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--t:#0F766E;--g:#F59E0B;--d:#0b1f1d;--bg:#F8FAFC}
+*{box-sizing:border-box;margin:0}body{font:16px/1.6 Inter,sans-serif;background:var(--bg);color:#0f172a}
+h1,h2,h3,.logo{font-family:'Playfair Display',serif}
+.glass{background:rgba(255,255,255,.14);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.28);box-shadow:0 8px 32px rgba(0,0,0,.18)}
+nav{position:fixed;inset:0 0 auto;z-index:20;display:flex;justify-content:space-between;align-items:center;padding:16px 5vw;color:#fff;transition:.4s}
+nav.s{background:rgba(11,31,29,.55);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);padding:10px 5vw}
+.logo{font-size:1.5rem;font-weight:700}nav a{color:#fff;text-decoration:none}
+.nav-inner{width:100%;max-width:1300px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:18px}.nav-links{display:flex;align-items:center;gap:22px}.nav-links a{font-size:.92rem;font-weight:600;white-space:nowrap;transition:color .2s}.nav-links a:hover,.nav-links a.active{color:var(--g)}
+body.catalog-page nav{position:sticky;background:rgba(11,31,29,.96);padding:14px 5vw}
+.catalog-intro{margin-top:-36px;margin-bottom:32px;color:#64748b}
+.btn{background:linear-gradient(135deg,var(--g),#f97316);color:#1a1000;border:0;padding:13px 24px;border-radius:99px;font:600 1rem Inter;cursor:pointer;transition:.25s}
+.btn:hover{transform:translateY(-2px) scale(1.03);box-shadow:0 10px 24px rgba(245,158,11,.4)}
+.hero{position:relative;min-height:100vh;display:grid;place-items:center;text-align:center;color:#fff;overflow:hidden;background:var(--d)}
+.bg{position:absolute;inset:-6%;background:center/cover;animation:kb 26s ease-in-out infinite alternate}
+.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(#0b1f1d88,#0b1f1de0)}
+@keyframes kb{to{transform:scale(1.2) translate(-2.5%,-2%)}}
+.blob{position:absolute;width:38vw;height:38vw;border-radius:50%;filter:blur(80px);opacity:.4;z-index:1;animation:fl 15s ease-in-out infinite alternate}
+.b1{background:var(--t);left:-8vw;top:8vh}.b2{background:var(--g);right:-10vw;bottom:-6vh;animation-delay:-7s}
+@keyframes fl{to{transform:translate(9vw,7vh) scale(1.25)}}
+.hin{position:relative;z-index:2;padding:0 5vw;max-width:980px}
+h1{font-size:clamp(2.3rem,7vw,5.2rem);line-height:1.08}
+h1 span{display:inline-block;opacity:0;transform:translateY(46px) rotate(2deg);animation:up .9s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes up{to{opacity:1;transform:none}}
+.sub{margin-top:18px;font-size:1.15rem;opacity:0;animation:up 1s .9s forwards}
+.tabs{display:inline-flex;gap:6px;padding:8px;border-radius:99px;margin-top:34px;opacity:0;animation:up 1s 1.2s forwards}
+.tabs button{background:0;border:0;color:#fff;padding:12px 26px;border-radius:99px;cursor:pointer;font:600 1rem Inter;transition:.3s}
+.tabs button.a{background:#fff;color:var(--t)}
+.wrap{max-width:1200px;margin:0 auto;padding:90px 5vw}
+.wrap h2{font-size:2.2rem;margin-bottom:34px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:28px}
+.rv{opacity:0;transform:translateY(46px);transition:opacity .8s,transform .8s;transition-delay:var(--d,0s)}.rv.in{opacity:1;transform:none}
+.card{border-radius:22px;overflow:hidden;background:#fff;box-shadow:0 10px 30px #0f172a14;cursor:pointer;transition:transform .35s,box-shadow .35s}
+.card:hover{transform:translateY(-8px);box-shadow:0 24px 50px #0f172a33}
+.ph{aspect-ratio:4/3;overflow:hidden;position:relative;background:linear-gradient(135deg,var(--t),var(--d))}
+.ph img{width:100%;height:100%;object-fit:cover;transition:transform 1.4s}.card:hover .ph img{transform:scale(1.12)}
+.tag{position:absolute;left:14px;top:14px;padding:5px 14px;border-radius:99px;color:#fff;font-size:.85rem}
+.cb{padding:18px 20px 20px}.cb p{color:#64748b}.pr{margin-top:10px;display:flex;justify-content:space-between;align-items:baseline}.pr b{color:var(--t);font-size:1.15rem}.pr span{color:var(--g);font-weight:600}
+footer{background:var(--d);color:#cbd5e1;text-align:center;padding:40px 5vw}footer a{color:var(--g)}
+.ov{position:fixed;inset:0;z-index:50;background:rgba(6,20,18,.78);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);overflow:auto;opacity:0;pointer-events:none;transition:.4s;color:#fff}
+.ov.on{opacity:1;pointer-events:auto}
+.dt{max-width:1150px;margin:7vh auto 4vh;display:grid;grid-template-columns:1.5fr 1fr;gap:26px;padding:0 4vw;transform:translateY(50px);transition:.55s}.on .dt{transform:none}
+@media(max-width:860px){.dt{grid-template-columns:1fr}}
+.x{position:fixed;right:18px;top:16px;z-index:60;width:44px;height:44px;border-radius:50%;color:#fff;font-size:1.3rem;cursor:pointer}
+.stg{position:relative;aspect-ratio:16/10;border-radius:24px;overflow:hidden;background:linear-gradient(135deg,var(--t),var(--d))}
+.stg img{width:100%;height:100%;object-fit:cover;animation:fi .9s,zm 9s linear forwards}
+@keyframes fi{from{opacity:0}}@keyframes zm{to{transform:scale(1.12)}}
+.enter:before,.enter:after{content:"";position:absolute;top:0;bottom:0;width:50%;z-index:3;background:linear-gradient(#12302c,#0b1f1d);animation:dl 1.5s .15s cubic-bezier(.7,0,.2,1) forwards}
+.enter:before{left:0;border-right:3px solid var(--g)}.enter:after{right:0;border-left:3px solid var(--g);animation-name:dr}
+@keyframes dl{to{transform:translateX(-101%)}}@keyframes dr{to{transform:translateX(101%)}}
+.tb{display:flex;gap:10px;margin:16px 0}.tb button{padding:11px 20px;border-radius:99px;border:1px solid #fff4;background:#ffffff1f;color:#fff;font:600 .95rem Inter;cursor:pointer;transition:.3s}
+.tb button.a{background:var(--g);color:#1a1000;border-color:var(--g)}
+.th{display:flex;gap:10px;overflow:auto;padding-bottom:6px}.th img{height:68px;aspect-ratio:4/3;object-fit:cover;border-radius:12px;cursor:pointer;opacity:.5;transition:.3s}.th img.a{opacity:1;outline:3px solid var(--g)}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}.chips span{padding:8px 16px;border-radius:99px;font-size:.92rem}
+.bk{position:sticky;top:4vh;align-self:start;padding:26px;border-radius:24px}
+.bk label{font-size:.9rem;opacity:.85}.bk input,.bk textarea{width:100%;padding:12px 14px;margin:5px 0 12px;border-radius:12px;border:1px solid #fff4;background:#ffffff26;color:#fff;font:inherit;color-scheme:dark}
+.bk input::placeholder,.bk textarea::placeholder{color:#fffa}
+.q{font-size:1.25rem;font-weight:600;margin:4px 0 14px;color:var(--g)}.msg{margin-top:12px;font-size:.95rem}.bad{color:#fecaca}
+.ok{text-align:center;padding:30px 0;animation:up .7s both}.ok i{display:grid;place-items:center;width:74px;height:74px;margin:0 auto 14px;border-radius:50%;background:var(--g);color:#1a1000;font-size:2rem;font-style:normal}
+.checkout-step{display:grid;gap:14px}.method-grid{display:grid;gap:10px;margin:12px 0}.method-card{display:flex;align-items:center;gap:12px;padding:14px;border:1px solid #fff5;border-radius:16px;background:#ffffff16;cursor:pointer}.method-card:has(input:checked){border-color:var(--g);background:#f59e0b20}.method-card input{width:auto;margin:0;accent-color:var(--g)}.paybox{padding:16px;border:1px solid #fff4;border-radius:16px;background:#ffffff12;margin:10px 0}.payline{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #fff2}.payline:last-child{border:0}.copy{border:1px solid #fff6;border-radius:99px;background:#ffffff18;color:#fff;padding:6px 11px;cursor:pointer;font:500 .85rem Inter}.payamount{color:var(--g);font-size:1.5rem;font-weight:700}.countdown{color:#fde68a;font-weight:600}.lookup{max-width:760px;margin:0 auto;padding:26px;border-radius:24px}.lookup form{display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end}.lookup label{display:block;color:#475569;font-size:.9rem}.lookup input{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:12px;font:inherit}.lookup-result{margin-top:16px;padding:14px;border-radius:14px;background:#f0fdfa;color:#134e4a;display:none}.lookup-result.show{display:block}.lookup-result.bad{background:#fff1f2;color:#9f1239}
+:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+@media(max-width:640px){.lookup form{grid-template-columns:1fr}.lookup .btn{width:100%}.payline{align-items:flex-start;flex-direction:column}nav{padding:12px 12px}.nav-inner{gap:8px}.logo{font-size:1.18rem}.nav-links{gap:8px}.nav-links a{font-size:.7rem}.nav-links a:last-child{max-width:75px;white-space:normal;line-height:1.15;text-align:center}body.catalog-page nav{padding:12px}}
+</style></head><body class="{% if catalog_kind %}catalog-page{% endif %}">
+<nav id="nav"><div class="nav-inner"><a class="logo" id="lg" href="/">RentHub</a><div class="nav-links">
+<a href="/uylar/" class="{% if catalog_kind == 'house' %}active{% endif %}">Uylar</a>
+<a href="/mashinalar/" class="{% if catalog_kind == 'car' %}active{% endif %}">Avtomobillar</a>
+<a href="/buyurtma-holati/">Buyurtma holati</a>
+</div></div></nav>
+{% if not catalog_kind %}
+<header class="hero"><div class="bg" id="bg"></div><div class="blob b1"></div><div class="blob b2"></div>
+<div class="hin" id="hin"><h1 id="ht">Uy va avtomobilni ijaraga oling</h1><p class="sub" id="hs"></p>
+<div class="tabs glass" id="tabs"><button class="a" data-k="">Hammasi</button><button data-k="house">Uylar</button><button data-k="car">Mashinalar</button></div></div></header>
+{% endif %}
+<main class="wrap" id="list"><h2>{% if catalog_kind == 'house' %}Ijaraga beriladigan uylar{% elif catalog_kind == 'car' %}Ijaraga beriladigan avtomobillar{% else %}Tanlang va ichiga kirib ko'ring{% endif %}</h2>
+{% if catalog_kind %}<p class="catalog-intro">{% if catalog_kind == 'house' %}Shinam uylar, villalar va dala hovlilarni toping.{% else %}Safaringizga mos avtomobilni tanlang.{% endif %}</p>{% endif %}
+<div class="grid" id="grid"></div></main>
+<footer><p id="ft"></p></footer>
+<div class="ov" id="ov"></div>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])),money=n=>Number(n).toLocaleString("ru-RU")+" so'm";
+const pageKind="{{ catalog_kind|default:''|escapejs }}";
+let all=[],kind="",cur,tab="out",idx=0,timer,days=0,paymentMethods=[],draft=null,activeOrder=null,paymentTimer=null;
+const io=new IntersectionObserver(e=>e.forEach(x=>x.isIntersecting&&(x.target.classList.add("in"),io.unobserve(x.target))),{threshold:.12});
+const watch=()=>document.querySelectorAll(".rv:not(.in)").forEach(e=>io.observe(e));
+(async()=>{
+ const s=await (await fetch("/api/settings/")).json();
+ document.title=pageKind?`${pageKind==="house"?"Uylar":"Avtomobillar"} · ${s.name}`:s.name;$("#lg").textContent=s.name;$("#ft").textContent=`${s.name} · ${s.phone}`;
+ const bg=$("#bg"),subtitle=$("#hs"),title=$("#ht");
+ if(bg)bg.style.backgroundImage=s.hero?`url(${s.hero})`:"";
+ if(subtitle)subtitle.textContent=s.subtitle;
+ if(title)title.innerHTML=s.title.split(" ").map((w,i)=>`<span style="animation-delay:${.12*i}s">${esc(w)}</span> `).join("");
+ kind=pageKind;
+ const listingUrl=`/api/listings/${pageKind?`?kind=${encodeURIComponent(pageKind)}`:""}`;
+ const [listingResponse,methodResponse]=await Promise.all([fetch(listingUrl),fetch("/api/payment-methods/")]);
+ all=listingResponse.ok?await listingResponse.json():[];paymentMethods=methodResponse.ok?await methodResponse.json():[];render();
+})();
+function render(){const a=all.filter(x=>!kind||x.kind==kind);
+ $("#grid").innerHTML=a.length?a.map((x,i)=>`<div class="rv" style="--d:${i%3*.1}s"><div class="card" onclick="openL(${x.id})"><div class="ph">${x.cover?`<img loading="lazy" src="${esc(x.cover)}" alt="" onerror="this.remove()">`:""}<span class="tag glass">${esc(x.kind_label)}</span></div><div class="cb"><h3>${esc(x.title)}</h3><p>${esc(x.city_name||x.city)}</p><div class="pr"><b>${money(x.price_per_day)}<small> / kun</small></b><span>Ichiga kirish</span></div></div></div></div>`).join(""):"<p>Hozircha e'lon yo'q.</p>";watch()}
+const tabs=$("#tabs");if(tabs)tabs.onclick=e=>{const b=e.target.closest("button");if(!b)return;kind=b.dataset.k;document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("a",x==b));render();$("#list").scrollIntoView({behavior:"smooth"})};
+addEventListener("scroll",()=>{$("#nav").classList.toggle("s",scrollY>40);const intro=$("#hin");if(intro&&scrollY<innerHeight){intro.style.transform=`translateY(${scrollY*.28}px)`;intro.style.opacity=1-scrollY/innerHeight*1.2}});
+const pics=()=>cur.photos.filter(p=>p.area===tab);
+function calculateBooking(form){days=0;const a=form.a.value,b=form.b.value;if(!a||!b)return;const count=(new Date(b)-new Date(a))/864e5;if(count<=0){$("#q").textContent="Tugash sanasi keyin bo'lsin";return}
+ if(cur.busy.some(([x,y])=>a<y&&b>x)){$("#q").textContent="Bu sanalar band";return}days=count;$("#q").textContent=`${count} kun = ${money(count*cur.price_per_day)}`}
+function draw(){const p=pics(),i=p.length?idx%p.length:0;
+ $("#stg").innerHTML=p.length?`<img src="${esc(p[i].src)}" alt="${esc(p[i].caption)}" onerror="this.remove()">`:"";
+ $("#th").innerHTML=p.map((x,j)=>`<img src="${esc(x.src)}" alt="" class="${j==i?"a":""}" onclick="idx=${j};draw()" onerror="this.remove()">`).join("")}
+function setTab(t){tab=t;idx=0;clearInterval(timer);const s=$("#stg");s.classList.remove("enter");void s.offsetWidth;
+ if(t=="in"){s.classList.add("enter");timer=setInterval(()=>{idx++;draw()},3800)}
+ document.querySelectorAll(".tb button").forEach(b=>b.classList.toggle("a",b.dataset.t==t));draw()}
+async function openL(id){cur=await (await fetch(`/api/listings/${id}/`)).json();
+ $("#ov").innerHTML=`<button class="x glass" onclick="closeL()" aria-label="Yopish">✕</button><div class="dt"><div>
+ <div class="stg" id="stg"></div><div class="tb"><button data-t="out" onclick="setTab('out')">Tashqi ko'rinish</button><button data-t="in" onclick="setTab('in')">Ichiga kirish</button></div><div class="th" id="th"></div>
+ <h2 style="margin-top:18px;font-size:2rem">${esc(cur.title)}</h2><p style="opacity:.8">${esc(cur.city_name||cur.city)} · ${esc(cur.kind_label)}</p>
+ <div class="chips">${cur.info.map(([k,v])=>`<span class="glass">${esc(k)}: <b>${esc(v)}</b></span>`).join("")}</div><p style="max-width:62ch;opacity:.9">${esc(cur.description)}</p></div>
+ <form class="bk glass" id="f"><h3 style="margin-bottom:4px">${money(cur.price_per_day)} / kun</h3><div class="q" id="q">Sanalarni tanlang</div>
+ <label>Qachondan</label><input type="date" name="a" required><label>Qachongacha</label><input type="date" name="b" required>
+ <label>Ismingiz</label><input name="n" required maxlength="80" placeholder="Ism"><label>Telefon</label><input name="p" required placeholder="+998 90 123 45 67" inputmode="tel"><label>Izoh</label><textarea name="c" rows="2"></textarea>
+ <button class="btn" style="width:100%">Buyurtma berish</button><div class="msg" id="m"></div></form></div>`;
+ const f=$("#f"),t=new Date().toISOString().slice(0,10);f.a.min=f.b.min=t;
+ const calc=()=>calculateBooking(f);
+ f.a.onchange=f.b.onchange=calc;
+ f.dataset.step="details";f.onsubmit=handleBookingSubmit;
+ $("#ov").classList.add("on");document.body.style.overflow="hidden";$("#ov").scrollTop=0;setTab("out")}
+async function handleBookingSubmit(e){
+ e.preventDefault();const f=$("#f");
+ if(f.dataset.step==="details"){calculateBooking(f);const m=$("#m");if(!days){m.className="msg bad";m.textContent="Bo'sh sanalarni tanlang.";return}
+  draft={listing:cur.id,date_from:f.a.value,date_to:f.b.value,name:f.n.value,phone:f.p.value,email:"",note:f.c.value};
+  f.dataset.step="payment";renderPaymentChoices();return}
+ const selected=f.querySelector('input[name="payment-choice"]:checked');if(!selected)return;
+ const choice=selected.value;let payload={...draft,payment_method:"cash"};
+ if(choice!=="cash"){const method=paymentMethods.find(x=>String(x.id)===choice);if(!method)return;payload.payment_method=["card","payme","click"].includes(method.type)?method.type:"other";payload.payment_method_id=method.id}
+ const button=f.querySelector("button[type=submit]");button.disabled=true;button.textContent="Buyurtma yaratilmoqda...";
+ try{const response=await fetch("/api/bookings/",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});const result=await response.json();
+  if(!response.ok){button.disabled=false;button.textContent="Davom etish";const msg=$("#checkout-error");msg.textContent=Object.values(result).flat().join(" ");msg.className="msg bad";return}
+  activeOrder=result;
+  if(result.payment_method==="cash")renderCashConfirmation(result);else renderOnlinePayment(result);
+ }catch(error){button.disabled=false;button.textContent="Davom etish";$("#checkout-error").textContent="Ulanishda xatolik. Qayta urinib ko'ring.";$("#checkout-error").className="msg bad"}
+}
+function renderPaymentChoices(){
+ const choices=[{id:"cash",label:"Naqd to'lov",description:"Uyga kirganda yoki avtomobilni olganda to'laysiz."},...paymentMethods.map(m=>({id:String(m.id),label:m.label,description:m.bank_name||m.type.toUpperCase()}))];
+ $("#f").innerHTML=`<div class="checkout-step"><h3>To'lov usulini tanlang</h3><p>Buyurtma sanalari: ${esc(draft.date_from)} — ${esc(draft.date_to)}</p><div class="method-grid">${choices.map((m,i)=>`<label class="method-card"><input type="radio" name="payment-choice" value="${esc(m.id)}" ${i===0?"checked":""}><span><b>${esc(m.label)}</b><br><small>${esc(m.description)}</small></span></label>`).join("")}</div><div class="msg bad" id="checkout-error"></div><button type="button" class="copy" onclick="backToBooking()">Orqaga</button><button type="submit" class="btn">Davom etish</button></div>`;
+}
+function backToBooking(){if(!cur)return;closeL();openL(cur.id)}
+function renderCashConfirmation(order){
+ $("#f").innerHTML=`<div class="ok"><i>✓</i><h3>Buyurtma qabul qilindi</h3><p>Buyurtma raqami: <b>${esc(order.number)}</b></p><p>Jami: ${money(order.total)}</p><p>To'lov uyga kirganda yoki mashinani olganda naqd amalga oshiriladi.</p><button type="button" class="copy" data-copy="${esc(order.number)}">Raqamni nusxalash</button><p><a href="#order-lookup" onclick="closeL()" style="color:#fbbf24">Buyurtma holatini tekshirish</a></p></div>`;
+}
+function formattedCard(value){return String(value||"").replace(/\s+/g,"").replace(/(\d{4})(?=\d)/g,"$1 ").trim()}
+function renderOnlinePayment(order){
+ const method=order.payment_details||{},card=formattedCard(method.card_number),deadline=order.deadline_at;
+ $("#f").innerHTML=`<div class="checkout-step"><h3>To'lov ma'lumotlari</h3><p>Buyurtma: <b>${esc(order.number)}</b> <button type="button" class="copy" data-copy="${esc(order.number)}">Nusxalash</button></p><div class="paybox">
+ ${card?`<div class="payline"><span>Karta raqami<br><b>${esc(card)}</b></span><button type="button" class="copy" data-copy="${esc(method.card_number)}">Nusxalash</button></div>`:""}
+ ${method.holder_name?`<div class="payline"><span>Karta egasi<br><b>${esc(method.holder_name)}</b></span><button type="button" class="copy" data-copy="${esc(method.holder_name)}">Nusxalash</button></div>`:""}
+ ${method.bank_name?`<div class="payline"><span>Bank<br><b>${esc(method.bank_name)}</b></span></div>`:""}
+ <div class="payline"><span>To'lanadigan summa</span><span class="payamount">${money(order.amount_due)}</span><button type="button" class="copy" data-copy="${esc(order.amount_due)}">Nusxalash</button></div>
+ <div class="payline"><span>To'lov izohiga yozing</span><b>${esc(order.number)}</b><button type="button" class="copy" data-copy="${esc(order.number)}">Nusxalash</button></div>
+ ${method.instructions?`<p>${esc(method.instructions)}</p>`:""}</div>
+ ${method.payment_link?`<a class="btn" href="${esc(method.payment_link)}" target="_blank" rel="noopener noreferrer">${method.type==="payme"?"Payme orqali to'lash":method.type==="click"?"Click orqali to'lash":"Onlayn to'lash"}</a>`:""}
+ <p class="countdown">To'lov muddati: <span id="payment-countdown"></span></p>
+ <label for="receipt-file">Chekni yuklash (JPG, PNG yoki WebP, 5 MB gacha)</label><input id="receipt-file" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp">
+ <button type="button" class="btn" onclick="sendReceipt()">To'lov qildim</button><div class="msg" id="receipt-message" aria-live="polite"></div>
+ <div class="paybox"><b>Buyurtma holati</b><div id="order-status">To'lov kutilmoqda</div><button type="button" class="copy" onclick="refreshOrderStatus()">Holatni yangilash</button></div></div>`;
+ startCountdown(deadline);
+}
+function startCountdown(deadline){
+ clearInterval(paymentTimer);const update=()=>{const left=new Date(deadline).getTime()-Date.now(),out=$("#payment-countdown");if(!out)return;
+  if(left<=0){out.textContent="Muddati tugadi";clearInterval(paymentTimer);return}
+  const hours=Math.floor(left/3600000),minutes=Math.floor(left%3600000/60000),seconds=Math.floor(left%60000/1000);out.textContent=`${hours} soat ${minutes} daqiqa ${seconds} soniya`};
+ update();paymentTimer=setInterval(update,1000);
+}
+async function sendReceipt(){
+ const input=$("#receipt-file"),message=$("#receipt-message");if(!input||!input.files.length){message.className="msg bad";message.textContent="Avval chek rasmini tanlang.";return}
+ if(input.files[0].size>5*1024*1024){message.className="msg bad";message.textContent="Rasm 5 MB dan kichik bo'lishi kerak.";return}
+ const body=new FormData();body.append("receipt",input.files[0]);
+ try{const url=`/api/orders/${encodeURIComponent(activeOrder.number)}/receipt/?token=${encodeURIComponent(activeOrder.access_token)}`,response=await fetch(url,{method:"POST",body}),data=await response.json();
+  message.className=response.ok?"msg":"msg bad";message.textContent=data.detail||Object.values(data).flat().join(" ");
+  if(response.ok){$("#order-status").textContent="To'lov tekshirilmoqda";await refreshOrderStatus()}
+ }catch(error){message.className="msg bad";message.textContent="Chekni yuborishda xatolik yuz berdi."}
+}
+async function refreshOrderStatus(){
+ if(!activeOrder)return;const box=$("#order-status");if(!box)return;
+ try{const response=await fetch(`/api/orders/${encodeURIComponent(activeOrder.number)}/?token=${encodeURIComponent(activeOrder.access_token)}`),data=await response.json();if(!response.ok){box.textContent="Buyurtma holatini olib bo'lmadi.";return}box.textContent=statusMessage(data)}
+ catch(error){box.textContent="Ulanishda xatolik."}
+}
+function statusMessage(order){
+ if(order.payment_status==="awaiting_confirmation")return "To'lov tekshirilmoqda.";
+ if(order.payment_status==="paid")return "To'lov qabul qilindi. Buyurtma: "+(order.status_label||order.status);
+ if(order.status==="confirmed")return "Buyurtma tasdiqlandi.";
+ if(order.status==="cancelled")return "Buyurtma bekor qilingan.";
+ return "Buyurtma kutilmoqda.";
+}
+document.addEventListener("click",async e=>{const button=e.target.closest("[data-copy]");if(!button)return;const value=button.dataset.copy;try{await navigator.clipboard.writeText(value);button.textContent="Nusxalandi"}catch(error){const area=document.createElement("textarea");area.value=value;document.body.appendChild(area);area.select();document.execCommand("copy");area.remove();button.textContent="Nusxalandi"}setTimeout(()=>button.textContent="Nusxalash",1400)});
+const lookupForm=$("#lookup-form");if(lookupForm)lookupForm.onsubmit=async e=>{e.preventDefault();const form=e.currentTarget,result=$("#lookup-result");result.className="lookup-result";result.textContent="";
+ try{const response=await fetch("/api/orders/lookup/",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({number:form.elements.number.value,phone:form.elements.phone.value})}),data=await response.json();result.className="lookup-result show"+(response.ok?"":" bad");result.textContent=response.ok?`${data.number} · ${statusMessage(data)} · To'lov: ${data.payment_status_label}`:"Buyurtma topilmadi. Raqam va telefonni tekshiring."}
+ catch(error){result.className="lookup-result show bad";result.textContent="Ulanishda xatolik. Qayta urinib ko'ring."}};
+function closeL(){clearInterval(timer);clearInterval(paymentTimer);$("#ov").classList.remove("on");document.body.style.overflow=""}
+addEventListener("keydown",e=>e.key=="Escape"&&closeL());
+</script></body></html>

@@ -1,0 +1,29 @@
+{% extends "admin/base.html" %}
+
+{% load i18n %}
+
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | {{ site_title|default:_('Django site admin') }}{% endblock %}
+
+{% block branding %}
+    {% include "unfold/helpers/site_branding.html" %}
+{% endblock %}
+
+{% block content %}
+    {% if booking_dashboard %}
+        <div class="grid grid-cols-1 gap-4 mb-8 md:grid-cols-3">
+            <div class="border rounded-default bg-white p-6 shadow-xs dark:bg-base-900">
+                <div class="text-sm text-font-subtle-light dark:text-font-subtle-dark">Bugungi yangi buyurtmalar</div>
+                <div class="mt-2 text-3xl font-semibold">{{ booking_dashboard.new_today }}</div>
+            </div>
+            <div class="border rounded-default bg-white p-6 shadow-xs dark:bg-base-900">
+                <div class="text-sm text-font-subtle-light dark:text-font-subtle-dark">To'lov kutilmoqda</div>
+                <div class="mt-2 text-3xl font-semibold">{{ booking_dashboard.waiting_payment }}</div>
+            </div>
+            <div class="border rounded-default bg-white p-6 shadow-xs dark:bg-base-900">
+                <div class="text-sm text-font-subtle-light dark:text-font-subtle-dark">Shu oydagi daromad</div>
+                <div class="mt-2 text-3xl font-semibold">{{ booking_dashboard.monthly_revenue }} so'm</div>
+            </div>
+        </div>
+    {% endif %}
+    {% include "unfold/helpers/dashboard_default.html" %}
+{% endblock %}

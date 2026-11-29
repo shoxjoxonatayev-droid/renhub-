@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="uz">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Buyurtma holati · RentHub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root{--teal:#0F766E;--gold:#F59E0B;--dark:#0b1f1d;--ink:#0f172a;--muted:#64748b}
+        *{box-sizing:border-box}
+        body{margin:0;min-height:100vh;background:#f8fafc;color:var(--ink);font:16px/1.6 Inter,sans-serif}
+        nav{background:var(--dark);color:white;padding:14px 5vw}
+        .nav-inner{max-width:1300px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:18px}
+        .logo{font:700 1.5rem 'Playfair Display',serif;color:#fff;text-decoration:none}
+        .links{display:flex;align-items:center;gap:22px}
+        .links a{color:white;text-decoration:none;font-size:.92rem;font-weight:600;white-space:nowrap}
+        .links a:hover,.links a.active{color:var(--gold)}
+        main{width:min(720px,92vw);margin:9vh auto;padding:clamp(22px,5vw,44px);border:1px solid #e2e8f0;border-radius:26px;background:#fff;box-shadow:0 24px 70px #0f172a12}
+        h1,h2{font-family:'Playfair Display',serif}
+        h1{font-size:clamp(2rem,5vw,3rem);line-height:1.15;margin:0 0 12px}
+        .intro{color:var(--muted);margin:0 0 28px}
+        form{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+        label{display:block;font-size:.9rem;font-weight:600;margin-bottom:6px}
+        input{width:100%;padding:13px 14px;border:1px solid #cbd5e1;border-radius:12px;font:inherit}
+        input:focus{outline:3px solid #0f766e35;border-color:var(--teal)}
+        button{grid-column:1/-1;border:0;border-radius:99px;background:linear-gradient(135deg,var(--gold),#f97316);padding:14px 22px;color:#1a1000;font:600 1rem Inter;cursor:pointer}
+        button:disabled{opacity:.6;cursor:wait}
+        .result{display:none;margin-top:24px;padding:20px;border:1px solid #99f6e4;border-radius:18px;background:#f0fdfa}
+        .result.show{display:block}
+        .result.error{border-color:#fecdd3;background:#fff1f2;color:#9f1239}
+        .result h2{margin:0 0 10px;font-size:1.4rem}
+        .result p{margin:6px 0}
+        .status{color:var(--teal);font-weight:700}
+        .shortcuts{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}
+        .shortcuts a{color:var(--teal);font-weight:600;text-decoration:none}
+        footer{text-align:center;padding:24px;color:var(--muted);font-size:.9rem}
+        :focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+        @media(max-width:600px){nav{padding:12px}.logo{font-size:1.18rem}.links{gap:8px}.links a{font-size:.7rem}.links a:last-child{max-width:75px;white-space:normal;line-height:1.15;text-align:center}main{margin:6vh auto}form{grid-template-columns:1fr}}
+        @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="nav-inner">
+            <a class="logo" href="/">RentHub</a>
+            <div class="links">
+                <a href="/uylar/">Uylar</a>
+                <a href="/mashinalar/">Avtomobillar</a>
+                <a class="active" href="/buyurtma-holati/">Buyurtma holati</a>
+            </div>
+        </div>
+    </nav>
+    <main>
+        <h1>Buyurtma holatini tekshirish</h1>
+        <p class="intro">Buyurtma raqami va buyurtma berishda kiritgan telefon raqamingizni yozing.</p>
+        <form id="lookup-form">
+            <div>
+                <label for="order-number">Buyurtma raqami</label>
+                <input id="order-number" name="number" placeholder="RH-000123" maxlength="20" required>
+            </div>
+            <div>
+                <label for="order-phone">Telefon raqami</label>
+                <input id="order-phone" name="phone" type="tel" placeholder="+998 90 123 45 67" maxlength="30" required>
+            </div>
+            <button type="submit">Holatni tekshirish</button>
+        </form>
+        <div class="result" id="result" aria-live="polite"></div>
+        <div class="shortcuts">
+            <a href="/uylar/">Uylarni ko'rish →</a>
+            <a href="/mashinalar/">Avtomobillarni ko'rish →</a>
+        </div>
+    </main>
+    <footer>RentHub · Buyurtma holati</footer>
+    <script>
+        const form=document.querySelector("#lookup-form");
+        const result=document.querySelector("#result");
+        const safe=value=>String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
+        function paymentText(status){
+            if(status==="awaiting_confirmation")return "To'lov tekshirilmoqda";
+            if(status==="paid")return "To'lov qabul qilindi";
+            if(status==="refunded")return "To'lov qaytarilgan";
+            return "To'lov kutilmoqda";
+        }
+        function orderText(order){
+            if(order.status==="cancelled")return "Buyurtma bekor qilingan";
+            if(order.status==="completed")return "Buyurtma yakunlangan";
+            if(order.status==="in_progress")return "Ijara jarayonda";
+            if(order.status==="confirmed")return "Buyurtma tasdiqlandi";
+            return "Buyurtma qabul qilindi";
+        }
+        form.addEventListener("submit",async event=>{
+            event.preventDefault();
+            const button=form.querySelector("button");
+            button.disabled=true;
+            button.textContent="Tekshirilmoqda...";
+            result.className="result";
+            result.textContent="";
+            try{
+                const response=await fetch("/api/orders/lookup/",{
+                    method:"POST",
+                    headers:{"Content-Type":"application/json"},
+                    body:JSON.stringify({number:form.elements.number.value,phone:form.elements.phone.value})
+                });
+                const data=await response.json();
+                if(!response.ok){
+                    result.className="result show error";
+                    result.textContent="Buyurtma topilmadi. Raqam va telefonni tekshirib qayta urinib ko'ring.";
+                    return;
+                }
+                result.className="result show";
+                result.innerHTML=`<h2>${safe(data.number)}</h2><p class="status">${safe(orderText(data))}</p><p>${safe(paymentText(data.payment_status))} · ${safe(data.payment_status_label)}</p><p>Jami: ${Number(data.total).toLocaleString("ru-RU")} so'm</p><p>To'lov usuli: ${safe(data.payment_method_label)}</p>`;
+            }catch(error){
+                result.className="result show error";
+                result.textContent="Ulanishda xatolik. Keyinroq qayta urinib ko'ring.";
+            }finally{
+                button.disabled=false;
+                button.textContent="Holatni tekshirish";
+            }
+        });
+    </script>
+</body>
+</html>
