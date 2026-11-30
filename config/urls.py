@@ -32,6 +32,7 @@ urlpatterns = [
     path("api/listings/<int:pk>/", api.ListingDetail.as_view()),
     path("api/bookings/", api.BookingCreate.as_view(), name="booking-create"),
     path("api/payment-methods/", api.PaymentMethods.as_view(), name="payment-methods"),
+    path("api/clients/", api.ClientCreate.as_view(), name="client-create"),
     path("api/orders/lookup/", api.OrderLookup.as_view(), name="order-lookup"),
     path("api/orders/<str:number>/", api.OrderDetail.as_view(), name="order-detail"),
     path("api/orders/<str:number>/receipt/", api.OrderReceipt.as_view(), name="order-receipt"),

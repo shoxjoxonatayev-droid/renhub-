@@ -26,6 +26,17 @@ class SiteSettings(models.Model):
     hero_url = models.URLField("Orqa fon (havola)", blank=True, help_text="Rasm yuklanmasa, shu havola ishlatiladi")
     phone = models.CharField("Telefon", max_length=30, blank=True, default="+998 90 000 00 00")
     telegram = models.CharField("Telegram", max_length=60, blank=True)
+    instagram = models.CharField("Instagram", max_length=120, blank=True)
+    address = models.CharField("Manzil", max_length=200, blank=True)
+    work_hours = models.CharField("Ish vaqti", max_length=120, blank=True)
+    page_background = models.ImageField("Umumiy sahifa foni", upload_to="backgrounds/", blank=True)
+    page_background_url = models.URLField("Umumiy sahifa fon havolasi", blank=True)
+    houses_banner = models.ImageField("Uylar banneri", upload_to="banners/", blank=True)
+    houses_banner_url = models.URLField("Uylar banner havolasi", blank=True)
+    cars_banner = models.ImageField("Avtomobillar banneri", upload_to="banners/", blank=True)
+    cars_banner_url = models.URLField("Avtomobillar banner havolasi", blank=True)
+    contact_banner = models.ImageField("Bog'lanish banneri", upload_to="banners/", blank=True)
+    contact_banner_url = models.URLField("Bog'lanish banner havolasi", blank=True)
     prepayment_percent = models.PositiveSmallIntegerField(
         "Oldindan to'lov foizi",
         default=0,
@@ -41,6 +52,14 @@ class SiteSettings(models.Model):
     def save(self, *a, **k): self.pk = 1; super().save(*a, **k)
     @property
     def hero(self): return self.hero_image.url if self.hero_image else self.hero_url
+    @property
+    def page_background_src(self): return self.page_background.url if self.page_background else self.page_background_url
+    @property
+    def houses_banner_src(self): return self.houses_banner.url if self.houses_banner else self.houses_banner_url
+    @property
+    def cars_banner_src(self): return self.cars_banner.url if self.cars_banner else self.cars_banner_url
+    @property
+    def contact_banner_src(self): return self.contact_banner.url if self.contact_banner else self.contact_banner_url
     def __str__(self): return self.site_name
 
 class Listing(models.Model):
@@ -162,6 +181,36 @@ class Booking(models.Model):
         return Booking.objects.filter(listing=self.listing, status__in=("confirmed", "in_progress"), date_from__lt=self.date_to,
                                       date_to__gt=self.date_from).exclude(pk=self.pk).exists()
     def __str__(self): return f"{self.number or 'Yangi'} - {self.name} - {self.listing}"
+
+
+class Client(models.Model):
+    INTERESTS = (
+        ("house", "Uy"),
+        ("car", "Avtomobil"),
+        ("other", "Boshqa"),
+    )
+    STATUSES = (
+        ("new", "Yangi"),
+        ("contacted", "Bog'lanildi"),
+        ("closed", "Yopildi"),
+    )
+    name = models.CharField("Ism", max_length=80)
+    phone = models.CharField("Telefon", max_length=13)
+    email = models.EmailField("Email", blank=True)
+    interest = models.CharField("Qiziqish", max_length=10, choices=INTERESTS)
+    message = models.CharField("Xabar", max_length=1000)
+    status = models.CharField("Holat", max_length=20, choices=STATUSES, default="new")
+    is_seen = models.BooleanField("Ko'rildi", default=False)
+    admin_note = models.TextField("Admin izohi", blank=True)
+    created = models.DateTimeField("Sana", auto_now_add=True)
+
+    class Meta:
+        ordering = ("-created",)
+        verbose_name = "Mijoz"
+        verbose_name_plural = "Mijozlar"
+
+    def __str__(self):
+        return f"{self.name} - {self.phone}"
 
 
 class PaymentMethod(models.Model):

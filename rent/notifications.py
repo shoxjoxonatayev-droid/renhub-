@@ -10,6 +10,34 @@ from django.conf import settings
 logger = logging.getLogger(__name__)
 
 
+def send_client_notification(client):
+    token = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
+    chat_id = os.getenv("TELEGRAM_CHAT_ID", "").strip()
+    if not token or not chat_id:
+        return
+    text = (
+        "Yangi mijoz so'rovi\n"
+        f"Ism: {client.name}\n"
+        f"Telefon: {client.phone}\n"
+        f"Email: {client.email or '-'}\n"
+        f"Qiziqish: {client.get_interest_display()}\n"
+        f"Xabar: {client.message}"
+    )
+    payload = urlencode({"chat_id": chat_id, "text": text}).encode("utf-8")
+    request = Request(
+        f"https://api.telegram.org/bot{token}/sendMessage",
+        data=payload,
+        headers={"Content-Type": "application/x-www-form-urlencoded"},
+        method="POST",
+    )
+    try:
+        with urlopen(request, timeout=5) as response:
+            if response.status >= 400:
+                logger.warning("Telegram client notification returned HTTP %s", response.status)
+    except Exception as error:
+        logger.warning("Telegram client notification failed (%s)", error.__class__.__name__)
+
+
 def send_booking_notification(booking, receipt_uploaded=False):
     token = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
     chat_id = os.getenv("TELEGRAM_CHAT_ID", "").strip()

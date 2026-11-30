@@ -8,7 +8,7 @@ from django.utils import timezone
 from unfold.admin import ModelAdmin, TabularInline
 
 from .models import (
-    Amenity, Booking, Car, CarBrand, CarDetails, Category, City,
+    Amenity, Booking, Car, CarBrand, CarDetails, Category, City, Client,
     Favorite, House, HouseDetails, Listing, ListingAttribute, NewBooking,
     PaymentMethod, Photo, Region, Review, SeasonalPrice, SiteSettings,
 )
@@ -17,6 +17,10 @@ admin.site.site_header = "RentHub boshqaruv paneli"
 admin.site.site_title = "RentHub"
 admin.site.index_title = "Hamma ishni shu yerdan boshqaring"
 admin.site.index_template = "rent_admin/index.html"
+
+
+def unseen_client_count(request):
+    return Client.objects.filter(is_seen=False).count()
 
 
 class PhotoInline(TabularInline):
@@ -316,6 +320,58 @@ class ReviewAdmin(ModelAdmin):
 @admin.register(Favorite)
 class FavoriteAdmin(ModelAdmin):
     list_display = ("user", "listing", "created")
+
+
+@admin.register(Client)
+class ClientAdmin(ModelAdmin):
+    list_display = ("name", "phone", "interest", "status_badge", "created")
+    list_filter = ("status", "interest", ("created", admin.DateFieldListFilter))
+    search_fields = ("name", "phone")
+    date_hierarchy = "created"
+    readonly_fields = ("name", "phone", "email", "interest", "message", "created")
+    fields = ("name", "phone", "email", "interest", "message", "status", "admin_note", "created")
+    actions = ("mark_contacted", "mark_closed", "export_clients")
+
+    @admin.display(description="Holat")
+    def status_badge(self, obj):
+        colors = {"new": "#dc2626", "contacted": "#d97706", "closed": "#059669"}
+        return format_html(
+            '<span style="color:white;background:{};padding:3px 8px;border-radius:99px">{}</span>',
+            colors[obj.status],
+            obj.get_status_display(),
+        )
+
+    def get_readonly_fields(self, request, obj=None):
+        if obj:
+            return ("name", "phone", "email", "interest", "message", "created")
+        return ("created",)
+
+    def change_view(self, request, object_id, form_url="", extra_context=None):
+        response = super().change_view(request, object_id, form_url, extra_context)
+        if request.method == "GET":
+            Client.objects.filter(pk=object_id, is_seen=False).update(is_seen=True)
+        return response
+
+    @admin.action(description="Bog'lanildi")
+    def mark_contacted(self, request, queryset):
+        queryset.update(status="contacted")
+
+    @admin.action(description="Yopildi")
+    def mark_closed(self, request, queryset):
+        queryset.update(status="closed")
+
+    @admin.action(description="CSV eksport")
+    def export_clients(self, request, queryset):
+        response = HttpResponse(content_type="text/csv")
+        response["Content-Disposition"] = "attachment; filename=mijozlar.csv"
+        writer = csv.writer(response)
+        writer.writerow(["Ism", "Telefon", "Email", "Qiziqish", "Xabar", "Holat", "Sana"])
+        for client in queryset:
+            writer.writerow([
+                client.name, client.phone, client.email, client.get_interest_display(),
+                client.message, client.get_status_display(), client.created,
+            ])
+        return response
 
 
 @admin.register(SiteSettings)

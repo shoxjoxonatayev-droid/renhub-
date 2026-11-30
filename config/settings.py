@@ -86,6 +86,17 @@ UNFOLD = {
                     },
                 ],
             },
+            {
+                "title": "Mijozlar",
+                "items": [
+                    {
+                        "title": "Mijozlar",
+                        "icon": "support_agent",
+                        "link": reverse_lazy("admin:rent_client_changelist"),
+                        "badge": "rent.admin.unseen_client_count",
+                    },
+                ],
+            },
         ],
     },
 }

@@ -18,4 +18,5 @@ python manage.py runserver
 - To'lov muddati o'tgan buyurtmalarni bekor qilish: `python manage.py expire_orders`. Windows Task Scheduler yoki cron'da soatiga bir marta ishga tushiring. Linux cron misoli: `0 * * * * cd /path/to/renthub && /path/to/venv/bin/python manage.py expire_orders`.
 - Demo to'lov rekvizitlari "TEST" deb belgilanadi va soxta; haqiqiy to'lov uchun adminkadan haqiqiy rekvizitlarni kiriting.
 - Demo rasmlar Unsplash havolalari; o'zingizniki bilan almashtiring (admin'da rasm yuklang).
+- Admin'da "Sayt sozlamalari" bo'limidan hero va kelajak sahifa banner rasmlarini (`ImageField`) yoki ularning URL zaxiralarini yuklang/almashtiring. Rasmlar uchun tavsiya: WebP, har biri 200 KB gacha.
 - Production: `DEBUG=0`, kuchli `SECRET_KEY`, aniq `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS`, HTTPS va `SECURE_SSL_REDIRECT=1` sozlang. Demo admin paroli `admin12345` — productionda albatta o'zgartiring. Gunicorn + nginx ishlating.

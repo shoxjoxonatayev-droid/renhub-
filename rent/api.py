@@ -1,8 +1,10 @@
 import re
+import hashlib
 import warnings
 from datetime import date, timedelta
 
 from django.db import transaction
+from django.core.cache import cache
 from django.utils import timezone
 from django.utils.crypto import constant_time_compare
 from PIL import Image, UnidentifiedImageError
@@ -13,7 +15,8 @@ from rest_framework.response import Response
 from rest_framework.throttling import AnonRateThrottle, ScopedRateThrottle
 from rest_framework.views import APIView
 
-from .models import Booking, Listing, PaymentMethod, Photo, SiteSettings
+from .models import Booking, Client, Listing, PaymentMethod, Photo, SiteSettings
+from .notifications import send_client_notification
 
 
 MAX_RECEIPT_BYTES = 5 * 1024 * 1024
@@ -340,6 +343,85 @@ class ListingDetail(generics.RetrieveAPIView):
     queryset = Listing.objects.filter(is_active=True)
 
 
+def normalize_client_phone(value):
+    digits = re.sub(r"\D", "", str(value or ""))
+    if digits.startswith("998") and len(digits) == 12:
+        return "+" + digits
+    if len(digits) == 9:
+        return "+998" + digits
+    raise serializers.ValidationError("Telefon raqamini to'g'ri kiriting.")
+
+
+class ClientWriteSerializer(serializers.ModelSerializer):
+    phone = serializers.CharField(max_length=30)
+    honeypot = serializers.CharField(write_only=True, required=False, allow_blank=True)
+
+    class Meta:
+        model = Client
+        fields = ["name", "phone", "email", "interest", "message", "honeypot"]
+
+    def validate_name(self, value):
+        value = value.strip()
+        if len(value) < 2:
+            raise serializers.ValidationError("Ism kamida 2 belgidan iborat bo'lishi kerak.")
+        return value
+
+    def validate_phone(self, value):
+        return normalize_client_phone(value)
+
+    def validate_message(self, value):
+        value = value.strip()
+        if len(value) < 3:
+            raise serializers.ValidationError("Xabar kamida 3 belgidan iborat bo'lishi kerak.")
+        if len(value) > 1000:
+            raise serializers.ValidationError("Xabar 1000 belgidan oshmasligi kerak.")
+        return value
+
+
+class ClientWriteThrottle(AnonRateThrottle):
+    rate = "5/hour"
+
+
+class ClientCreate(APIView):
+    throttle_classes = [ClientWriteThrottle]
+
+    def post(self, request):
+        serializer = ClientWriteSerializer(data=request.data)
+        if not serializer.is_valid():
+            return Response(serializer.errors, status=400)
+
+        if serializer.validated_data.get("honeypot"):
+            return Response({"detail": "Xabaringiz qabul qilindi."}, status=201)
+
+        phone = serializer.validated_data["phone"]
+        message = serializer.validated_data["message"]
+        duplicate_key = f"client:duplicate:{phone}:{hashlib.sha256(message.encode('utf-8')).hexdigest()}"
+        if cache.get(duplicate_key):
+            return Response({"detail": "Bu xabar yaqinda yuborilgan."}, status=429)
+
+        ip = request.META.get("HTTP_X_FORWARDED_FOR", "").split(",")[0].strip() or request.META.get("REMOTE_ADDR", "unknown")
+        day_key = f"client:day:{ip}"
+        day_count = cache.get(day_key, 0)
+        if day_count >= 20:
+            return Response({"detail": "Bugungi xabarlar limiti tugadi."}, status=429)
+
+        client = Client.objects.create(
+            name=serializer.validated_data["name"],
+            phone=phone,
+            email=serializer.validated_data.get("email", ""),
+            interest=serializer.validated_data["interest"],
+            message=message,
+        )
+        cache.set(duplicate_key, True, timeout=600)
+        cache.set(day_key, day_count + 1, timeout=86400)
+
+        try:
+            send_client_notification(client)
+        except Exception:
+            pass
+        return Response({"detail": "Rahmat, tez orada bog'lanamiz."}, status=201)
+
+
 class SettingsView(APIView):
     def get(self, request):
         site_settings = get_site_settings()
@@ -350,4 +432,11 @@ class SettingsView(APIView):
             "hero": site_settings.hero,
             "phone": site_settings.phone,
             "telegram": site_settings.telegram,
+            "instagram": site_settings.instagram,
+            "address": site_settings.address,
+            "work_hours": site_settings.work_hours,
+            "page_background": site_settings.page_background_src,
+            "houses_banner": site_settings.houses_banner_src,
+            "cars_banner": site_settings.cars_banner_src,
+            "contact_banner": site_settings.contact_banner_src,
         })
