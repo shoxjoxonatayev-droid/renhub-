@@ -47,6 +47,7 @@ class NavigationPageTests(SimpleTestCase):
         self.assertContains(response, 'id="catalog-region"')
         self.assertContains(response, 'id="catalog-sort"')
         self.assertContains(response, 'catalog-skeleton')
+        self.assertContains(response, "Karta orqali to'lov")
         self.assertContains(response, 'data-listing-id')
         self.assertNotContains(response, '<header class="hero">')
 

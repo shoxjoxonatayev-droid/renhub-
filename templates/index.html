@@ -371,7 +371,7 @@ async function handleBookingSubmit(e){
  }catch(error){button.disabled=false;button.textContent="Davom etish";$("#checkout-error").textContent="Ulanishda xatolik. Qayta urinib ko'ring.";$("#checkout-error").className="msg bad"}
 }
 function renderPaymentChoices(){
- const choices=[{id:"cash",label:"Naqd to'lov",description:"Uyga kirganda yoki avtomobilni olganda to'laysiz."},...paymentMethods.map(m=>({id:String(m.id),label:m.label,description:m.bank_name||m.type.toUpperCase()}))];
+ const choices=[{id:"cash",label:"Naqd to'lov",description:"Uyga kirganda yoki avtomobilni olganda to'laysiz."},...paymentMethods.map(m=>({id:String(m.id),label:m.type==="card"?"Karta orqali to'lov":m.label,description:m.bank_name||m.type.toUpperCase()}))];
  $("#f").innerHTML=`<div class="checkout-step"><h3>To'lov usulini tanlang</h3><p>Buyurtma sanalari: ${esc(draft.date_from)} — ${esc(draft.date_to)}</p><div class="method-grid">${choices.map((m,i)=>`<label class="method-card"><input type="radio" name="payment-choice" value="${esc(m.id)}" ${i===0?"checked":""}><span><b>${esc(m.label)}</b><br><small>${esc(m.description)}</small></span></label>`).join("")}</div><div class="msg bad" id="checkout-error"></div><button type="button" class="copy" onclick="backToBooking()">Orqaga</button><button type="submit" class="btn">Davom etish</button></div>`;
 }
 function backToBooking(){if(!cur)return;closeL();openL(cur.id)}
