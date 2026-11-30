@@ -9,7 +9,7 @@ python manage.py seed          # demo ma'lumot + admin (admin / admin12345)
 python manage.py runserver
 ```
 - `.env.example` faylidan `.env` nusxa oling va maxfiy sozlamalarni kiriting. `ADMIN_URL` admin yo'lini belgilaydi (default: `admin/`).
-- Sayt: http://127.0.0.1:8000/  | Admin panel: http://127.0.0.1:8000/admin/ (yoki `.env` dagi `ADMIN_URL`)
+- Sayt: http://127.0.0.1:8000/  | Admin panel: http://127.0.0.1:8000/admin/
 - Admin'da: uylar/avtomobillar, yangi va barcha buyurtmalar, to'lov usullari va sayt sozlamalari boshqariladi. Qabul qiluvchi karta ma'lumotlarini "To'lov usullari"dan kiriting.
 - Buyurtma oqimi: mijoz sana va kontaktlarini kiritadi, naqd yoki faol onlayn usulni tanlaydi; karta to'lovi uchun qabul qiluvchi rekvizitlari, summa va muddat ko'rsatiladi, chek yuborilgach holat admin tasdig'ini kutadi.
 - To'lov API: `GET /api/payment-methods/`, `POST /api/bookings/`, `GET /api/orders/<number>/?token=<access_token>`, `POST /api/orders/<number>/receipt/?token=<access_token>` (multipart, `receipt` maydoni), hamda raqam+telefon orqali status uchun `POST /api/orders/lookup/`.
