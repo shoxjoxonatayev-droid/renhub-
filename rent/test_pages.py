@@ -47,6 +47,7 @@ class NavigationPageTests(SimpleTestCase):
         self.assertContains(response, 'id="catalog-region"')
         self.assertContains(response, 'id="catalog-sort"')
         self.assertContains(response, 'catalog-skeleton')
+        self.assertContains(response, 'data-listing-id')
         self.assertNotContains(response, '<header class="hero">')
 
     def test_car_catalog_has_its_own_route_and_filter(self):

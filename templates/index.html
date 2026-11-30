@@ -60,6 +60,7 @@ h1 span{display:inline-block;opacity:0;transform:translateY(46px) rotate(2deg);a
 .rv{opacity:0;transform:translateY(46px);transition:opacity .8s,transform .8s;transition-delay:var(--d,0s)}.rv.in{opacity:1;transform:none}
 .card{border-radius:22px;overflow:hidden;background:#fff;box-shadow:0 10px 30px #0f172a14;cursor:pointer;transition:transform .35s,box-shadow .35s}
 .card:hover{transform:translateY(-8px);box-shadow:0 24px 50px #0f172a33}
+.card:focus-visible{outline:3px solid var(--g);outline-offset:5px}
 .ph{aspect-ratio:4/3;overflow:hidden;position:relative;background:linear-gradient(135deg,var(--t),var(--d))}
 .ph img{width:100%;height:100%;object-fit:cover;transition:transform 1.4s}.card:hover .ph img{transform:scale(1.12)}
 .tag{position:absolute;left:14px;top:14px;padding:5px 14px;border-radius:99px;color:#fff;font-size:.85rem}
@@ -217,7 +218,7 @@ function render(){
  const count=$("#catalog-count");if(count)count.textContent=`${a.length} ta natija`;
  populateCatalogFilters();
  const grid=$("#grid");
- if(grid){grid.innerHTML=a.length?a.map((x,i)=>`<div class="rv" style="--d:${i%3*.1}s"><div class="card" onclick="openL(${x.id})"><div class="ph">${x.cover?`<img loading="lazy" src="${esc(x.cover)}" alt="" onerror="this.remove()">`:""}<span class="tag glass">${esc(x.kind_label)}</span></div><div class="cb"><h3>${esc(x.title)}</h3><p>${esc(x.region_name?x.region_name+" · ":"")}${esc(x.city_name||x.city||"")}</p><div class="pr"><b>${money(x.price_per_day)}<small> / kun</small></b><span>Ichiga kirish</span></div></div></div></div>`).join(""):'<div class="catalog-empty">Mos e\'lon topilmadi.</div>';watch()}
+ if(grid){grid.innerHTML=a.length?a.map((x,i)=>`<div class="rv" style="--d:${i%3*.1}s"><article class="card" data-listing-id="${x.id}" role="button" tabindex="0" aria-label="${esc(x.title)} tafsilotlarini ko'rish"><div class="ph">${x.cover?`<img loading="lazy" src="${esc(x.cover)}" alt="${esc(x.title)}" onerror="this.remove()">`:""}<span class="tag glass">${esc(x.kind_label)}</span></div><div class="cb"><h3>${esc(x.title)}</h3><p>${esc(x.region_name?x.region_name+" · ":"")}${esc(x.city_name||x.city||"")}</p><div class="pr"><b>${money(x.price_per_day)}<small> / kun</small></b><span>Ichiga kirish</span></div></div></article></div>`).join(""):'<div class="catalog-empty">Mos e\'lon topilmadi.</div>';watch()}
 }
 function populateCatalogFilters(){
  const citySelect=$("#catalog-city"),regionSelect=$("#catalog-region");
@@ -245,6 +246,17 @@ function renderVisualSections(){
 }
 const navMenu=$("#nav-menu"),navLinks=$("#nav-links");
 if(navMenu&&navLinks){navMenu.onclick=()=>{const open=navLinks.classList.toggle("open");navMenu.setAttribute("aria-expanded",open?"true":"false");navMenu.textContent=open?"×":"☰"};navLinks.onclick=e=>{if(e.target.closest("a")){navLinks.classList.remove("open");navMenu.setAttribute("aria-expanded","false");navMenu.textContent="☰"}}}
+const listingGrid=$("#grid");
+if(listingGrid){
+ listingGrid.addEventListener("click",event=>{
+  const card=event.target.closest("[data-listing-id]");
+  if(card)openL(Number(card.dataset.listingId));
+ });
+ listingGrid.addEventListener("keydown",event=>{
+  const card=event.target.closest("[data-listing-id]");
+  if(card&&(event.key==="Enter"||event.key===" ")){event.preventDefault();openL(Number(card.dataset.listingId))}
+ });
+}
 document.body.classList.add("page-enter");
 function syncActiveNav(){
  const hash=location.hash.replace("#","");
@@ -303,7 +315,13 @@ function draw(){const p=pics(),i=p.length?idx%p.length:0;
 function setTab(t){tab=t;idx=0;clearInterval(timer);const s=$("#stg");s.classList.remove("enter");void s.offsetWidth;
  if(t=="in"){s.classList.add("enter");timer=setInterval(()=>{idx++;draw()},3800)}
  document.querySelectorAll(".tb button").forEach(b=>b.classList.toggle("a",b.dataset.t==t));draw()}
-async function openL(id){cur=await (await fetch(`/api/listings/${id}/`)).json();
+async function openL(id){
+ const overlay=$("#ov");
+ if(overlay){overlay.innerHTML='<button class="x glass" onclick="closeL()" aria-label="Yopish">✕</button><div class="dt"><div class="catalog-empty">Ma\'lumotlar yuklanmoqda...</div></div>';overlay.classList.add("on");document.body.style.overflow="hidden"}
+ let response;
+ try{response=await fetch(`/api/listings/${id}/`)}catch(error){if(overlay)overlay.innerHTML='<button class="x glass" onclick="closeL()" aria-label="Yopish">✕</button><div class="dt"><div class="catalog-error">Ma\'lumotlarni yuklab bo\'lmadi. Qayta urinib ko\'ring.</div></div>';return}
+ if(!response.ok){if(overlay)overlay.innerHTML='<button class="x glass" onclick="closeL()" aria-label="Yopish">✕</button><div class="dt"><div class="catalog-error">E\'lon topilmadi yoki mavjud emas.</div></div>';return}
+ cur=await response.json();
  $("#ov").innerHTML=`<button class="x glass" onclick="closeL()" aria-label="Yopish">✕</button><div class="dt"><div>
  <div class="stg" id="stg"></div><div class="tb"><button data-t="out" onclick="setTab('out')">Tashqi ko'rinish</button><button data-t="in" onclick="setTab('in')">Ichiga kirish</button></div><div class="th" id="th"></div>
  <h2 style="margin-top:18px;font-size:2rem">${esc(cur.title)}</h2><p style="opacity:.8">${esc(cur.city_name||cur.city)} · ${esc(cur.kind_label)}</p>
