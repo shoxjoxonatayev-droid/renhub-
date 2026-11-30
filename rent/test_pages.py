@@ -3,13 +3,24 @@ from django.urls import reverse
 
 
 class NavigationPageTests(SimpleTestCase):
+    def test_navigation_uses_required_hash_routes_and_has_no_admin_link(self):
+        response = self.client.get("/")
+        self.assertContains(response, 'href="/#bosh-sahifa"')
+        self.assertContains(response, 'href="/uylar/#uylar"')
+        self.assertContains(response, 'href="/mashinalar/#avtomobillar"')
+        self.assertContains(response, 'href="/#how-it-works"')
+        self.assertContains(response, 'href="/#boglanish"')
+        self.assertNotContains(response, "Egalar uchun")
+        self.assertNotContains(response, "Aloqa")
+        self.assertNotContains(response, "Admin panel")
+
     def test_homepage_has_navigation_without_top_phone_link(self):
         response = self.client.get("/")
 
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, 'href="/uylar/"')
-        self.assertContains(response, 'href="/mashinalar/"')
-        self.assertContains(response, 'href="/buyurtma-holati/"')
+        self.assertContains(response, 'href="/uylar/#uylar"')
+        self.assertContains(response, 'href="/mashinalar/#avtomobillar"')
+        self.assertNotContains(response, 'href="/buyurtma-holati/"')
         self.assertNotContains(response, 'id="tel"')
         self.assertNotContains(response, 'href="tel:')
         self.assertNotContains(response, 'id="lookup-form"')
@@ -18,6 +29,8 @@ class NavigationPageTests(SimpleTestCase):
         response = self.client.get(reverse("houses"))
 
         self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'id="uylar"')
+        self.assertContains(response, 'Uylar va dala hovlilar')
         self.assertEqual(response.context["catalog_kind"], "house")
         self.assertContains(response, "Ijaraga beriladigan uylar")
         self.assertContains(response, 'const pageKind="house"')
@@ -27,6 +40,8 @@ class NavigationPageTests(SimpleTestCase):
         response = self.client.get(reverse("cars"))
 
         self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'id="avtomobillar"')
+        self.assertContains(response, 'Avtomobil ijarasi')
         self.assertEqual(response.context["catalog_kind"], "car")
         self.assertContains(response, "Ijaraga beriladigan avtomobillar")
         self.assertContains(response, 'const pageKind="car"')
