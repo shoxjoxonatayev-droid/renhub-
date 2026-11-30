@@ -10,6 +10,8 @@ class NavigationPageTests(SimpleTestCase):
         self.assertContains(response, 'href="/mashinalar/#avtomobillar"')
         self.assertContains(response, 'href="/#how-it-works"')
         self.assertContains(response, 'href="/aloqa/"')
+        self.assertContains(response, 'class="skip-link"')
+        self.assertContains(response, 'prefers-reduced-motion')
         self.assertContains(response, 'href="/aloqa/"')
         self.assertNotContains(response, "Egalar uchun")
         self.assertNotContains(response, "Aloqa")
@@ -70,6 +72,8 @@ class NavigationPageTests(SimpleTestCase):
         self.assertContains(response, 'id="client-consent"')
         self.assertContains(response, 'id="contact-phone"')
         self.assertContains(response, 'id="contact-telegram"')
+        self.assertContains(response, 'class="skip-link"')
+        self.assertContains(response, 'prefers-reduced-motion')
 
     def test_order_status_is_a_separate_page(self):
         response = self.client.get(reverse("order-status"))
