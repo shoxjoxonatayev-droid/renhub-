@@ -93,6 +93,14 @@ footer{background:var(--d);color:#cbd5e1;text-align:center;padding:40px 5vw}foot
 @media(max-width:520px){h1{font-size:clamp(3rem,15vw,4.4rem);line-height:.94}.hero-left{display:grid;gap:18px}.hero-stats{justify-content:flex-start}.hero-stat:nth-child(3){display:none}.hero-actions p{display:none}.hero-action-row{width:100%}.hero-btn{flex:1}.hero-btn.dark{justify-content:center}}
 @media(max-width:820px){.visual-section{padding-inline:20px}.section-head{align-items:flex-start}.section-title{font-size:clamp(2.4rem,12vw,4rem)}.experience{min-height:520px;display:block;padding-top:70px}.dome-wrap{width:280px;margin:35px auto}#floating-list{position:absolute;left:18px;right:18px;bottom:18px;height:160px;display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:8px 2px}.floating-card{position:relative!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;flex:0 0 220px;width:220px;height:145px;scroll-snap-align:start}.floating-card img{height:74px}.story{padding-inline:20px}.story-text{font-size:clamp(2.6rem,12vw,4.5rem)}.metrics-grid{grid-template-columns:repeat(2,1fr)}.metric{border-bottom:1px solid rgba(255,255,255,.12);padding:28px 16px}.metric strong{font-size:clamp(3.2rem,15vw,5.5rem)}}
 @media(max-width:640px){.lookup form{grid-template-columns:1fr}.lookup .btn{width:100%}.payline{align-items:flex-start;flex-direction:column}.catalog-banner{width:calc(100% - 24px);height:280px;margin-top:12px;border-radius:24px}.catalog-banner-inner{left:20px;right:20px}.catalog-banner h1{font-size:clamp(2.4rem,12vw,4rem)}}
+.home-story{max-width:1380px;margin:0 auto;padding:clamp(90px,12vw,170px) 5vw}.home-story-text{font-size:clamp(3.2rem,7vw,8rem);line-height:.98;font-weight:300;letter-spacing:-.06em;color:#bbb6ad}.home-story-text span{transition:color .35s}.home-story-text span.on{color:var(--ink)}
+.how-section,.why-section,.question-section{padding:clamp(70px,9vw,130px) 5vw}.how-shell,.why-shell,.question-shell{max-width:1380px;margin:0 auto}.section-kicker{color:var(--muted)}.how-title,.why-title,.question-title{max-width:900px;margin:14px 0 48px;font-size:clamp(2.8rem,5vw,5.8rem);line-height:.98;font-weight:300;letter-spacing:-.055em}.how-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.how-card{min-height:280px;padding:30px;border:1px solid rgba(20,20,20,.08);border-radius:26px;background:rgba(255,255,255,.72);box-shadow:0 18px 50px rgba(20,20,20,.06)}.how-card-number{display:grid;place-items:center;width:48px;height:48px;margin-bottom:70px;border-radius:50%;background:var(--g);color:var(--ink);font-weight:700}.how-card h3{font-size:1.45rem}.how-card p{margin-top:10px;color:var(--muted)}
+.why-section{background:var(--ink);color:#fff}.why-section .section-kicker{color:rgba(255,255,255,.55)}.why-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}.why-card{min-height:230px;padding:26px;border:1px solid rgba(255,255,255,.12);border-radius:24px;background:linear-gradient(145deg,#202020,#171717);transition:.35s}.why-card:hover{transform:translateY(-8px);border-color:rgba(242,140,56,.55)}.why-card i{display:grid;place-items:center;width:44px;height:44px;margin-bottom:58px;border-radius:50%;background:rgba(242,140,56,.14);color:var(--g);font-style:normal}.why-card h3{font-size:1.15rem}.why-card p{margin-top:8px;color:rgba(255,255,255,.58);font-size:.92rem}
+.home-metrics{background:var(--ink);color:#fff;padding:clamp(60px,8vw,110px) 5vw}.home-metrics-grid{max-width:1380px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:16px}.home-metric{padding:32px 24px;border:1px solid rgba(255,255,255,.12);border-radius:24px;background:#1b1b1b}.home-metric strong{display:block;font-size:clamp(3.5rem,7vw,7.5rem);line-height:.82;font-weight:300;letter-spacing:-.07em}.home-metric span{display:block;margin-top:24px;color:rgba(255,255,255,.58);text-transform:uppercase;letter-spacing:.08em;font-size:.78rem}
+.question-section{background:linear-gradient(135deg,#ece4d5,#f9f6ef)}.question-shell{display:flex;align-items:center;justify-content:space-between;gap:40px}.question-title{margin:12px 0 0}.question-button{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:190px;min-height:58px;border-radius:999px;background:var(--ink);color:#fff;text-decoration:none;font-weight:700;transition:.3s}.question-button:hover{transform:translateY(-4px);background:var(--g);color:var(--ink)}
+.reveal{opacity:0;transform:translateY(34px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.8,.2,1)}.reveal.show{opacity:1;transform:none}
+@media(max-width:860px){.how-grid,.why-grid,.home-metrics-grid{grid-template-columns:repeat(2,1fr)}.question-shell{align-items:flex-start;flex-direction:column}}
+@media(max-width:520px){.how-grid,.why-grid,.home-metrics-grid{grid-template-columns:1fr}.how-card-number{margin-bottom:40px}.why-card i{margin-bottom:36px}.question-button{width:100%}}
 </style></head><body class="{% if catalog_kind %}catalog-page{% endif %}">
 <nav id="nav"><div class="nav-inner"><a class="logo" id="lg" href="/#bosh-sahifa">RentHub</a><button class="nav-menu" id="nav-menu" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Menyu">☰</button><div class="nav-links" id="nav-links">
 <a href="/#bosh-sahifa" data-route="bosh-sahifa" class="{% if not catalog_kind %}active{% endif %}">Bosh sahifa</a>
@@ -119,26 +127,30 @@ footer{background:var(--d);color:#cbd5e1;text-align:center;padding:40px 5vw}foot
 <div class="hero-stat"><strong id="city-count">—</strong><span>viloyat</span></div>
 <div class="hero-stat"><strong>24/7</strong><span>yordam</span></div>
 </div>
-<div class="tabs glass" id="tabs"><button class="a" data-k="">Hammasi</button><button data-k="house">Uylar</button><button data-k="car">Mashinalar</button></div>
 </div>
 <div class="hero-actions"><p>Qulay sana, shaffof narx va o'zingizga mos joy.</p><div class="hero-action-row"><a class="hero-btn primary" href="/uylar/">Uylarni ko'rish</a><a class="hero-btn dark" href="/mashinalar/">Avtomobillar <span>→</span></a></div></div>
 </div>
 </div></header>
 {% endif %}
 {% if not catalog_kind %}
-<section class="visual-section" id="experience">
-<div class="section-head"><div><span class="section-kicker">01 · Ichiga kirib ko'ring</span><h2 class="section-title">Tanlang va <span>his qil</span></h2></div><div class="view-switch" aria-label="Ko'rinish turi"><button class="active" type="button" data-view="3d">3D</button><button type="button" data-view="list">Ro'yxat</button></div></div>
-<div class="experience" id="experience-stage"><div class="dome-wrap"><div class="dome"><div class="dome-grid"></div><div class="mini-home"></div></div></div><div id="floating-list"></div></div>
-</section>
-<section class="story" id="how-it-works"><span class="section-kicker">02 · Oddiy va ishonchli</span><p class="story-text" id="story-text">O'zingizga mos joyni toping. Sanani tanlang. Buyurtmani tasdiqlang. RentHubda qulaylik har bir qadamda yoningizda turadi.</p></section>
-<section class="gallery" aria-label="Tanlangan joylar va avtomobillar"><div class="gallery-track" id="gallery-track"></div></section>
-<section class="metrics" aria-label="RentHub ko'rsatkichlari"><div class="metrics-grid"><div class="metric"><strong data-count="24">0</strong><span>Faol e'lon</span></div><div class="metric"><strong data-count="12">0</strong><span>Viloyat</span></div><div class="metric"><strong data-count="98">0</strong><span>Mijozlar</span></div><div class="metric"><strong data-count="360">0</strong><span>Buyurtmalar</span></div></div></section>
+<section class="home-story reveal"><span class="section-kicker">Oson, ishonchli, shaffof</span><p class="home-story-text" id="home-story-text">Uy yoki avtomobilni o'zingizga qulay tarzda toping. Ortiqcha vaqt yo'qotmasdan, to'g'ridan-to'g'ri ijara jarayonini boshlang.</p></section>
+<section class="how-section" id="how-it-works"><div class="how-shell">
+<span class="section-kicker">Qanday ishlaydi</span><h2 class="how-title reveal">Ijara uch qadamda.</h2>
+<div class="how-grid"><article class="how-card reveal"><span class="how-card-number">01</span><h3>Tanlang</h3><p>Uy yoki avtomobilni o'z ehtiyojingizga mos filtr va tanlov bilan toping.</p></article><article class="how-card reveal"><span class="how-card-number">02</span><h3>Ichiga kirib ko'ring</h3><p>Rasm va xususiyatlarni ko'ring, sanalaringiz uchun mavjudlikni tekshiring.</p></article><article class="how-card reveal"><span class="how-card-number">03</span><h3>Buyurtma bering</h3><p>Kontakt va to'lov ma'lumotlarini kiriting, buyurtmangiz tasdiqni kutadi.</p></article></div>
+</div></section>
+<section class="why-section"><div class="why-shell"><span class="section-kicker">Nega RentHub</span><h2 class="why-title reveal">Bir joyda qulay va aniq.</h2><div class="why-grid">
+<article class="why-card reveal"><i>01</i><h3>Shaffof narx</h3><p>Har bir kun uchun narx va jami summa oldindan ko'rinadi.</p></article><article class="why-card reveal"><i>02</i><h3>Tekshirilgan e'lonlar</h3><p>Ijara takliflari tartibli va admin tomonidan boshqariladi.</p></article><article class="why-card reveal"><i>03</i><h3>Tez buyurtma</h3><p>Mavjud sana va shaxsiy ma'lumotlarni bir necha daqiqada yuboring.</p></article><article class="why-card reveal"><i>04</i><h3>Xavfsiz aloqa</h3><p>Holat va to'lov ma'lumotlari tizim orqali boshqariladi.</p></article>
+</div></div></section>
+<section class="home-metrics" aria-label="RentHub ko'rsatkichlari"><div class="home-metrics-grid"><div class="home-metric reveal"><strong data-count="24">0</strong><span>Faol e'lon</span></div><div class="home-metric reveal"><strong data-count="12">0</strong><span>Viloyat</span></div><div class="home-metric reveal"><strong data-count="98">0</strong><span>Mijozlar</span></div><div class="home-metric reveal"><strong data-count="360">0</strong><span>Buyurtmalar</span></div></div></section>
+<section class="question-section" id="boglanish"><div class="question-shell"><div><span class="section-kicker">Bog'lanish</span><h2 class="question-title reveal">Savolingiz bormi?</h2></div><a class="question-button reveal" href="/#boglanish">Bog'lanish</a></div></section>
 {% endif %}
+{% if catalog_kind %}
 <main class="wrap" id="list">
 <h2>{% if catalog_kind == 'house' %}Ijaraga beriladigan uylar{% elif catalog_kind == 'car' %}Ijaraga beriladigan avtomobillar{% else %}Tanlang va ichiga kirib ko'ring{% endif %}</h2>
 {% if catalog_kind %}<p class="catalog-intro">{% if catalog_kind == 'house' %}Shinam uylar, villalar va dala hovlilarni toping.{% else %}Safaringizga mos avtomobilni tanlang.{% endif %}</p>{% endif %}
 <div class="grid" id="grid"></div>
 </main>
+{% endif %}
 <footer id="boglanish"><p id="ft"></p></footer>
 <div class="ov" id="ov"></div>
 <script>
@@ -169,7 +181,6 @@ const watch=()=>document.querySelectorAll(".rv:not(.in)").forEach(e=>io.observe(
  if(listingCount)listingCount.textContent=all.length?`${all.length}+`:"0";
  if(cityCount){const cities=new Set(all.map(x=>x.city_name||x.city).filter(Boolean));cityCount.textContent=cities.size?`${cities.size}+`:"—"}
  render();
- if(!pageKind)renderVisualSections();
 })();
 function render(){const a=all.filter(x=>!kind||x.kind==kind);
  const grid=$("#grid");
@@ -217,17 +228,22 @@ document.querySelectorAll(".nav-links a").forEach(link=>{
 const tabs=$("#tabs");if(tabs)tabs.onclick=e=>{const b=e.target.closest("button");if(!b)return;kind=b.dataset.k;document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("a",x==b));render();$("#list").scrollIntoView({behavior:"smooth"})};
 const viewSwitch=document.querySelector(".view-switch");
 if(viewSwitch)viewSwitch.onclick=e=>{const button=e.target.closest("button");if(!button)return;viewSwitch.querySelectorAll("button").forEach(x=>x.classList.toggle("active",x===button));if(button.dataset.view==="list")$("#list").scrollIntoView({behavior:"smooth"})};
-const storyWords=document.querySelectorAll("#story-text span");
-const metricEls=document.querySelectorAll(".metric strong");
+const homeStory=$("#home-story-text");
+if(homeStory)homeStory.innerHTML=homeStory.textContent.split(/\s+/).map(word=>`<span>${esc(word)}</span>`).join(" ");
+const storyWords=document.querySelectorAll("#home-story-text span");
+const metricEls=document.querySelectorAll(".home-metric strong");
 let metricsStarted=false;
 function updateVisualScroll(){
- const gallery=$("#gallery-track"),story=$("#story-text");
- if(gallery){const rect=gallery.parentElement.getBoundingClientRect(),progress=Math.max(0,Math.min(1,(innerHeight-rect.top)/(innerHeight+rect.height)));gallery.style.transform=`translate3d(${-progress*Math.min(260,innerWidth*.16)}px,0,0)`}
+ const story=$("#home-story-text");
  if(story&&storyWords.length){const rect=story.getBoundingClientRect(),progress=Math.max(0,Math.min(1,(innerHeight*.8-rect.top)/(innerHeight*.7)));const total=storyWords.length,active=Math.floor(progress*total);storyWords.forEach((word,i)=>word.classList.toggle("on",i<active))}
- if(!metricsStarted){const section=document.querySelector(".metrics");if(section){const rect=section.getBoundingClientRect();if(rect.top<innerHeight*.82){metricsStarted=true;metricEls.forEach(el=>{const target=Number(el.dataset.count||0),start=performance.now();const run=now=>{const p=Math.min(1,(now-start)/1200);el.textContent=String(Math.round(target*(1-Math.pow(1-p,3))));if(p<1)requestAnimationFrame(run);else el.textContent=`${target}+`};requestAnimationFrame(run)})}}}
+ if(!metricsStarted){const section=document.querySelector(".home-metrics");if(section){const rect=section.getBoundingClientRect();if(rect.top<innerHeight*.82){metricsStarted=true;metricEls.forEach(el=>{const target=Number(el.dataset.count||0),start=performance.now();const run=now=>{const p=Math.min(1,(now-start)/1200);el.textContent=String(Math.round(target*(1-Math.pow(1-p,3))));if(p<1)requestAnimationFrame(run);else el.textContent=`${target}+`};requestAnimationFrame(run)})}}}
 }
 addEventListener("scroll",updateVisualScroll,{passive:true});
 updateVisualScroll();
+const revealObserver=new IntersectionObserver(entries=>{
+ entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add("show");revealObserver.unobserve(entry.target)}});
+},{threshold:.14});
+document.querySelectorAll(".reveal").forEach(element=>revealObserver.observe(element));
 let lastScroll=0;
 addEventListener("scroll",()=>{const nav=$("#nav"),down=scrollY>lastScroll;nav.classList.toggle("s",scrollY>40);nav.classList.toggle("hide",down&&scrollY>120);lastScroll=scrollY;const intro=$("#hin"),bg=$("#bg");if(intro&&scrollY<innerHeight){intro.style.transform=`translateY(${scrollY*.28}px)`;intro.style.opacity=1-scrollY/innerHeight*1.2}if(bg&&!matchMedia("(prefers-reduced-motion: reduce)").matches)bg.style.transform=`scale(1.04) translateY(${scrollY*.04}px)`});
 const pics=()=>cur.photos.filter(p=>p.area===tab);
