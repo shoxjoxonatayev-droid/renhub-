@@ -9,7 +9,8 @@ class NavigationPageTests(SimpleTestCase):
         self.assertContains(response, 'href="/uylar/#uylar"')
         self.assertContains(response, 'href="/mashinalar/#avtomobillar"')
         self.assertContains(response, 'href="/#how-it-works"')
-        self.assertContains(response, 'href="/#boglanish"')
+        self.assertContains(response, 'href="/aloqa/"')
+        self.assertContains(response, 'href="/aloqa/"')
         self.assertNotContains(response, "Egalar uchun")
         self.assertNotContains(response, "Aloqa")
         self.assertNotContains(response, "Admin panel")
@@ -58,6 +59,17 @@ class NavigationPageTests(SimpleTestCase):
         self.assertContains(response, 'id="catalog-sort"')
         self.assertContains(response, 'catalog-skeleton')
         self.assertNotContains(response, '<header class="hero">')
+
+    def test_contact_page_renders_form_and_contact_details(self):
+        response = self.client.get(reverse("contact"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, "contact.html")
+        self.assertContains(response, 'id="client-form"')
+        self.assertContains(response, 'name="website"')
+        self.assertContains(response, 'id="client-consent"')
+        self.assertContains(response, 'id="contact-phone"')
+        self.assertContains(response, 'id="contact-telegram"')
 
     def test_order_status_is_a_separate_page(self):
         response = self.client.get(reverse("order-status"))

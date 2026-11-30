@@ -28,6 +28,9 @@ urlpatterns = [
     path("buyurtma-holati/", TemplateView.as_view(
         template_name="order_status.html",
     ), name="order-status"),
+    path("aloqa/", TemplateView.as_view(
+        template_name="contact.html",
+    ), name="contact"),
     path("api/listings/", api.ListingList.as_view()),
     path("api/listings/<int:pk>/", api.ListingDetail.as_view()),
     path("api/bookings/", api.BookingCreate.as_view(), name="booking-create"),
