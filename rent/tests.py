@@ -3,6 +3,7 @@ from unittest.mock import patch
 
 from django.contrib import admin
 from django.contrib.auth import get_user_model
+from django.conf import settings
 from django.core.management import call_command
 from django.test import RequestFactory, TestCase
 from django.urls import reverse
@@ -113,7 +114,7 @@ class BookingAdminAndPaymentTests(TestCase):
         response = self.client.get(reverse("robots"))
 
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "Disallow: /admin/")
+        self.assertContains(response, f"Disallow: /{settings.ADMIN_URL}")
 
     def test_unseen_booking_badge_counts_unseen_orders(self):
         self.make_booking(is_seen=False)
