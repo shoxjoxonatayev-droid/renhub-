@@ -69,6 +69,8 @@ class ClientApiTests(TestCase):
             content_type="application/json",
         )
         self.assertEqual(response.status_code, 429)
+        self.assertIn("limit", response.data["detail"].lower())
+        self.assertNotIn("request was throttled", response.data["detail"].lower())
 
     def test_api_list_is_not_available(self):
         response = self.client.get(self.url)

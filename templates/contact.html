@@ -74,7 +74,21 @@ form.addEventListener("submit",async event=>{
  try{
   const response=await fetch("/api/clients/",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name,phone,email:form.elements.email.value.trim(),interest:form.elements.interest.value,message,honeypot:form.elements.website.value})});
   const data=await response.json().catch(()=>({}));
-  if(!response.ok){error.textContent=Object.values(data).flat().join(" ")||"Xabar yuborilmadi. Qayta urinib ko'ring.";return}
+  if(!response.ok){
+   if(response.status===429){
+    const detail=String(data.detail||"");
+    if(detail.includes("limitiga")||detail.includes("limit")){
+     error.textContent=detail;
+    }else if(detail.includes("Request was throttled")){
+     error.textContent="Xabar yuborish limiti to'ldi. Iltimos, bir ozdan keyin qayta urinib ko'ring.";
+    }else{
+     error.textContent=detail||"Xabar yuborilmadi. Qayta urinib ko'ring.";
+    }
+   }else{
+    error.textContent=Object.values(data).flat().join(" ")||"Xabar yuborilmadi. Qayta urinib ko'ring.";
+   }
+   return
+  }
   modal.classList.add("show");form.reset();phoneInput.value="+998 ";
  }catch(errorObject){error.textContent="Ulanishda xatolik. Internetni tekshirib qayta urinib ko'ring."; }
  finally{submitting=false;submit.disabled=false;submit.textContent="Xabarni yuborish";}

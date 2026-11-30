@@ -70,6 +70,7 @@ class NavigationPageTests(SimpleTestCase):
         self.assertContains(response, 'id="client-form"')
         self.assertContains(response, 'name="website"')
         self.assertContains(response, 'id="client-consent"')
+        self.assertContains(response, "Xabar yuborish limiti")
         self.assertContains(response, 'id="contact-phone"')
         self.assertContains(response, 'id="contact-telegram"')
         self.assertContains(response, 'class="skip-link"')

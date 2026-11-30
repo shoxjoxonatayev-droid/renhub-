@@ -9,7 +9,7 @@ from django.utils import timezone
 from django.utils.crypto import constant_time_compare
 from PIL import Image, UnidentifiedImageError
 from rest_framework import generics, serializers
-from rest_framework.exceptions import NotFound, PermissionDenied
+from rest_framework.exceptions import NotFound, PermissionDenied, Throttled
 from rest_framework.parsers import FormParser, MultiPartParser
 from rest_framework.response import Response
 from rest_framework.throttling import AnonRateThrottle, ScopedRateThrottle
@@ -385,6 +385,14 @@ class ClientWriteThrottle(AnonRateThrottle):
 
 class ClientCreate(APIView):
     throttle_classes = [ClientWriteThrottle]
+
+    def throttled(self, request, wait):
+        if wait is not None:
+            wait_minutes = max(1, (int(wait) + 59) // 60)
+            detail = f"Bir soatlik yuborish limitiga yetdingiz. Iltimos, taxminan {wait_minutes} daqiqadan keyin qayta urinib ko'ring."
+        else:
+            detail = "Yuborish limitiga yetdingiz. Iltimos, keyinroq qayta urinib ko'ring."
+        raise Throttled(detail=detail, wait=wait)
 
     def post(self, request):
         serializer = ClientWriteSerializer(data=request.data)
