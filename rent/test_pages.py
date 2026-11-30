@@ -40,6 +40,10 @@ class NavigationPageTests(SimpleTestCase):
         self.assertEqual(response.context["catalog_kind"], "house")
         self.assertContains(response, "Ijaraga beriladigan uylar")
         self.assertContains(response, 'const pageKind="house"')
+        self.assertContains(response, 'id="catalog-city"')
+        self.assertContains(response, 'id="catalog-region"')
+        self.assertContains(response, 'id="catalog-sort"')
+        self.assertContains(response, 'catalog-skeleton')
         self.assertNotContains(response, '<header class="hero">')
 
     def test_car_catalog_has_its_own_route_and_filter(self):
@@ -51,6 +55,8 @@ class NavigationPageTests(SimpleTestCase):
         self.assertEqual(response.context["catalog_kind"], "car")
         self.assertContains(response, "Ijaraga beriladigan avtomobillar")
         self.assertContains(response, 'const pageKind="car"')
+        self.assertContains(response, 'id="catalog-sort"')
+        self.assertContains(response, 'catalog-skeleton')
         self.assertNotContains(response, '<header class="hero">')
 
     def test_order_status_is_a_separate_page(self):

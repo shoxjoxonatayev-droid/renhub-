@@ -66,6 +66,7 @@ class ListingS(serializers.ModelSerializer):
     kind_label = serializers.CharField(source="get_kind_display")
     cover = serializers.SerializerMethodField()
     city_name = serializers.CharField(source="city.name", read_only=True)
+    region_name = serializers.CharField(source="region.name", read_only=True)
 
     def get_cover(self, obj):
         photo = obj.photos.filter(area="out").first() or obj.photos.first()
@@ -73,7 +74,7 @@ class ListingS(serializers.ModelSerializer):
 
     class Meta:
         model = Listing
-        fields = ["id", "kind", "kind_label", "title", "city", "city_name", "price_per_day", "is_featured", "cover"]
+        fields = ["id", "kind", "kind_label", "title", "city", "city_name", "region_name", "price_per_day", "is_featured", "cover", "created"]
 
 
 class DetailS(ListingS):
