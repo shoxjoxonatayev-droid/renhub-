@@ -104,6 +104,9 @@ UNFOLD = {
     "STYLES": [
         lambda request: static("admin/css/renthub-admin.css"),
     ],
+    "SCRIPTS": [
+        lambda request: static("vendor/chart/chart.js"),
+    ],
     "SIDEBAR": {
         "show_search": True,
         "show_all_applications": False,

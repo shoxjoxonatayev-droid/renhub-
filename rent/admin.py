@@ -1,10 +1,14 @@
 import csv
+import json
+from datetime import timedelta
 
 from django.contrib import admin
+from django.core.cache import cache
 from django.db import models
 from django.http import HttpResponse
 from django.utils.html import format_html
 from django.utils import timezone
+from django.urls import reverse
 from unfold.admin import ModelAdmin, TabularInline
 from unfold.decorators import action, display
 
@@ -17,7 +21,7 @@ from .models import (
 admin.site.site_header = "RentHub boshqaruv paneli"
 admin.site.site_title = "RentHub"
 admin.site.index_title = "Hamma ishni shu yerdan boshqaring"
-admin.site.index_template = "rent_admin/index.html"
+admin.site.index_template = "admin/index.html"
 
 
 def unseen_client_count(request):
@@ -273,15 +277,199 @@ def unseen_booking_count(request):
 def dashboard_callback(request, context):
     today = timezone.localdate()
     month_start = today.replace(day=1)
-    context["booking_dashboard"] = {
-        "new_today": Booking.objects.filter(status="new", created__date=today).count(),
-        "waiting_payment": Booking.objects.filter(payment_status__in=("unpaid", "awaiting_confirmation")).count(),
-        "monthly_revenue": Booking.objects.filter(
+    booking_fingerprint = Booking.objects.aggregate(
+        total=models.Count("id"),
+        latest=models.Max("created"),
+        new_count=models.Count("id", filter=models.Q(status="new")),
+        waiting_count=models.Count(
+            "id",
+            filter=models.Q(payment_status__in=("unpaid", "awaiting_confirmation")),
+        ),
+    )
+    client_count = Client.objects.filter(status="new").count()
+    listing_count = Listing.objects.count()
+    latest = booking_fingerprint["latest"]
+    latest_key = latest.strftime("%Y%m%d%H%M%S%f") if latest else "0"
+    cache_key = (
+        "renthub:admin-dashboard:v2:"
+        f"{today}:{booking_fingerprint['total']}:{latest_key}:"
+        f"{booking_fingerprint['new_count']}:{booking_fingerprint['waiting_count']}:"
+        f"{client_count}:{listing_count}"
+    )
+    cached = cache.get(cache_key)
+    if cached is not None:
+        context.update(cached)
+        return context
+
+    ninety_days_start = today - timedelta(days=90)
+    active_statuses = ("confirmed", "in_progress", "completed")
+
+    waiting_payment = Booking.objects.filter(
+        payment_status__in=("unpaid", "awaiting_confirmation")
+    ).count()
+    unconfirmed = Booking.objects.filter(status="new").count()
+    moderation_pending = Listing.objects.filter(is_active=False).count()
+    unanswered_clients = Client.objects.filter(status="new").count()
+
+    monthly_paid = (
+        Booking.objects.filter(
             payment_status="paid",
             created__date__gte=month_start,
             created__date__lte=today,
-        ).aggregate(total=models.Sum("paid_amount"))["total"] or 0,
+        ).aggregate(total=models.Sum("paid_amount"))["total"]
+        or 0
+    )
+    new_today = Booking.objects.filter(status="new", created__date=today).count()
+
+    listings = list(
+        Listing.objects.select_related("city", "region").filter(is_active=True).values(
+            "id", "title", "kind", "price_per_day", "city__name", "region__name"
+        )
+    )
+    listing_ids = [listing["id"] for listing in listings]
+
+    recent_bookings = list(
+        Booking.objects.filter(
+            listing_id__in=listing_ids,
+            status__in=active_statuses,
+            date_to__gte=ninety_days_start,
+            date_from__lte=today,
+        ).values("listing_id", "date_from", "date_to", "total", "paid_amount")
+    )
+
+    booked_nights = {}
+    listing_revenue = {}
+    for booking in recent_bookings:
+        listing_id = booking["listing_id"]
+        start = max(booking["date_from"], ninety_days_start)
+        end = min(booking["date_to"], today)
+        nights = max((end - start).days, 0)
+        booked_nights[listing_id] = booked_nights.get(listing_id, 0) + nights
+        listing_revenue[listing_id] = listing_revenue.get(listing_id, 0) + (
+            booking["paid_amount"] or booking["total"] or 0
+        )
+
+    chart_points = []
+    for listing in listings:
+        listing_id = listing["id"]
+        occupancy = min(
+            round(booked_nights.get(listing_id, 0) / 90 * 100, 1),
+            100,
+        )
+        revenue = listing_revenue.get(listing_id, 0)
+        chart_points.append({
+            "name": listing["title"],
+            "x": listing["price_per_day"],
+            "y": occupancy,
+            "r": max(round((revenue or 1) / 100000), 4),
+            "kind": listing["kind"],
+            "revenue": revenue,
+        })
+
+    month_rows = list(
+        Booking.objects.filter(created__date__gte=month_start, created__date__lte=today)
+        .values("listing_id")
+        .annotate(
+            revenue=models.Sum("paid_amount", filter=models.Q(payment_status="paid")),
+            total_count=models.Count("id"),
+            cancelled_count=models.Count("id", filter=models.Q(status="cancelled")),
+        )
+    )
+    month_map = {row["listing_id"]: row for row in month_rows}
+
+    monthly_listings = list(
+        Listing.objects.filter(id__in=[row["listing_id"] for row in month_rows])
+        .select_related("city", "region")
+        .values("id", "title", "kind", "city__name", "region__name", "is_active")
+    )
+    durations = {}
+    duration_rows = Booking.objects.filter(
+        listing_id__in=[listing["id"] for listing in monthly_listings],
+        created__date__gte=month_start,
+        created__date__lte=today,
+    ).values("listing_id", "date_from", "date_to")
+    for booking in duration_rows:
+        durations.setdefault(booking["listing_id"], []).append(
+            max((booking["date_to"] - booking["date_from"]).days, 0)
+        )
+
+    table_rows = []
+    for listing in monthly_listings:
+        listing_id = listing["id"]
+        month = month_map[listing_id]
+        duration_values = durations.get(listing_id, [])
+        average_duration = (
+            round(sum(duration_values) / len(duration_values), 1)
+            if duration_values
+            else 0
+        )
+        booked = booked_nights.get(listing_id, 0)
+        occupancy = min(round(booked / 90 * 100, 1), 100)
+        cancel_percentage = (
+            round(month["cancelled_count"] / month["total_count"] * 100, 1)
+            if month["total_count"]
+            else 0
+        )
+        table_rows.append({
+            "id": listing_id,
+            "name": listing["title"],
+            "kind": "Uy" if listing["kind"] == "house" else "Avtomobil",
+            "place": listing["city__name"] or listing["region__name"] or "Joy ko'rsatilmagan",
+            "revenue": month["revenue"] or 0,
+            "occupancy": occupancy,
+            "average_duration": average_duration,
+            "cancel_percentage": cancel_percentage,
+            "status": "Faol" if listing["is_active"] else "Arxiv",
+        })
+    table_rows.sort(key=lambda row: row["revenue"], reverse=True)
+
+    dashboard = {
+        "booking_dashboard": {
+            "new_today": new_today,
+            "waiting_payment": waiting_payment,
+            "monthly_revenue": monthly_paid,
+        },
+        "dashboard_attention": [
+            {
+                "icon": "payments",
+                "tone": "yellow",
+                "title": "To'lov kutilmoqda",
+                "count": waiting_payment,
+                "reason": "Tasdiqlash yoki to'lovni tekshirish kerak",
+                "url": reverse("admin:rent_booking_changelist") + "?payment_status__in=unpaid,awaiting_confirmation",
+            },
+            {
+                "icon": "notifications",
+                "tone": "blue",
+                "title": "Tasdiqlanmagan yangi buyurtmalar",
+                "count": unconfirmed,
+                "reason": "Bandlikni tasdiqlash kerak",
+                "url": reverse("admin:rent_newbooking_changelist"),
+            },
+            {
+                "icon": "gavel",
+                "tone": "red",
+                "title": "Moderatsiya kutayotgan e'lonlar",
+                "count": moderation_pending,
+                "reason": "Nofaol yoki tekshiruv kutayotgan e'lonlar",
+                "url": reverse("admin:rent_listing_changelist") + "?is_active__exact=0",
+            },
+            {
+                "icon": "forum",
+                "tone": "green",
+                "title": "Javobsiz mijoz xabarlari",
+                "count": unanswered_clients,
+                "reason": "Mijoz bilan bog'lanish kerak",
+                "url": reverse("admin:rent_client_changelist") + "?status__exact=new",
+            },
+        ],
+        "dashboard_chart": chart_points,
+        "dashboard_chart_json": json.dumps(chart_points, ensure_ascii=False),
+        "dashboard_table": table_rows,
+        "dashboard_period": f"{month_start.strftime('%d.%m')} — {today.strftime('%d.%m.%Y')}",
     }
+    cache.set(cache_key, dashboard, 60)
+    context.update(dashboard)
     return context
 
 

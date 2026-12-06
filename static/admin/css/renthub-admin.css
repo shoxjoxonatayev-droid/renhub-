@@ -121,3 +121,278 @@ textarea:focus-visible {
     padding: 16px;
   }
 }
+
+.renthub-dashboard {
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+}
+
+.renthub-dashboard-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.renthub-dashboard-header h1 {
+  margin: 0;
+  font-size: 24px;
+  line-height: 32px;
+  letter-spacing: -0.02em;
+}
+
+.renthub-dashboard-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.renthub-status,
+.renthub-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  border-radius: 9px;
+  border: 1px solid var(--renthub-border);
+  background: #fff;
+  color: var(--renthub-text);
+  padding: 0 12px;
+  font-size: 13px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.renthub-status {
+  color: #27865a;
+  background: #f3fbf7;
+  border: 0;
+}
+
+.renthub-status::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  margin-right: 7px;
+  border-radius: 50%;
+  background: var(--renthub-green);
+  box-shadow: 0 0 0 3px rgba(63, 182, 126, 0.12);
+}
+
+.renthub-button--primary {
+  background: var(--renthub-primary);
+  color: #fff;
+  border-color: var(--renthub-primary);
+}
+
+.renthub-dashboard-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(280px, 0.72fr);
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.renthub-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.renthub-kpi-card {
+  padding: 16px 20px;
+}
+
+.renthub-kpi-value {
+  display: block;
+  margin-top: 6px;
+  font-size: 24px;
+  line-height: 30px;
+  font-variant-numeric: tabular-nums;
+}
+
+.renthub-chart,
+.renthub-attention,
+.renthub-table-card,
+.renthub-kpi-card {
+  background: #fff;
+  border: 1px solid var(--renthub-border);
+  border-radius: 12px;
+  box-shadow: 0 1px 2px rgba(17, 21, 28, 0.04);
+}
+
+.renthub-chart {
+  min-height: 390px;
+  padding: 20px;
+}
+
+.renthub-card-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.renthub-card-heading h2 {
+  margin: 0;
+  font-size: 15px;
+  line-height: 22px;
+}
+
+.renthub-chart canvas {
+  width: 100% !important;
+  height: 310px !important;
+}
+
+.renthub-attention {
+  padding: 20px;
+}
+
+.renthub-attention-row {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  min-height: 68px;
+  border-bottom: 1px solid #eef0f3;
+  color: inherit;
+  text-decoration: none;
+}
+
+.renthub-attention-row:last-of-type {
+  border-bottom: 0;
+}
+
+.renthub-attention-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+  background: #f3f4f6;
+  color: #4b5563;
+}
+
+.renthub-attention-row strong,
+.renthub-attention-row small {
+  display: block;
+}
+
+.renthub-attention-row strong {
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.renthub-attention-row small {
+  margin-top: 2px;
+  color: var(--renthub-muted);
+  font-size: 12px;
+}
+
+.renthub-attention-count {
+  min-width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: #eef1f5;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.renthub-table-card {
+  overflow: hidden;
+}
+
+.renthub-table-card .renthub-card-heading {
+  padding: 18px 20px 14px;
+  margin: 0;
+}
+
+.renthub-table-card table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.renthub-table-card th,
+.renthub-table-card td {
+  padding: 10px 20px;
+  border-top: 1px solid var(--renthub-border);
+  text-align: left;
+}
+
+.renthub-table-card th {
+  color: var(--renthub-muted);
+  font-size: 12px;
+  font-weight: 600;
+  background: #fafbfc;
+}
+
+.renthub-table-card td:last-child,
+.renthub-table-card th:last-child,
+.renthub-table-card td:nth-child(3),
+.renthub-table-card th:nth-child(3) {
+  text-align: right;
+}
+
+.renthub-empty {
+  padding: 48px 20px;
+  text-align: center;
+  color: var(--renthub-muted);
+}
+
+.renthub-progress {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.renthub-progress-track {
+  width: 74px;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #edf0f3;
+}
+
+.renthub-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--renthub-green);
+}
+
+.renthub-progress-fill--yellow {
+  background: var(--renthub-yellow);
+}
+
+.renthub-progress-fill--red {
+  background: var(--renthub-red);
+}
+
+@media (max-width: 1024px) {
+  .renthub-kpi-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .renthub-dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .renthub-dashboard-header {
+    flex-direction: column;
+  }
+
+  .renthub-table-card {
+    overflow-x: auto;
+  }
+
+  .renthub-table-card table {
+    min-width: 760px;
+  }
+}

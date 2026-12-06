@@ -1,0 +1,214 @@
+{% extends "admin/base.html" %}
+
+{% load i18n static %}
+
+{% block title %}
+  {% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | {{ site_title|default:_("Django site admin") }}
+{% endblock %}
+
+{% block branding %}
+  {% include "unfold/helpers/site_branding.html" %}
+{% endblock %}
+
+{% block content %}
+<div class="renthub-dashboard">
+  <header class="renthub-dashboard-header">
+    <div>
+      <h1>{{ title }}</h1>
+      <div class="renthub-page-summary">
+        {{ dashboard_table|length }} ta e'lon ·
+        {{ booking_dashboard.monthly_revenue|floatformat:"0" }} so'm shu oy
+        {% if dashboard_attention.2.count %} · {{ dashboard_attention.2.count }} tasi e'tibor talab qiladi{% endif %}
+      </div>
+    </div>
+    <div class="renthub-dashboard-actions">
+      <span class="renthub-status">{{ dashboard_attention.1.count }} ta yangi buyurtma</span>
+      <a class="renthub-button" href="{% url 'admin:rent_booking_changelist' %}?{% if False %}&{% endif %}">Export CSV</a>
+      <a class="renthub-button renthub-button--primary" href="{% url 'admin:rent_house_add' %}">+ Qo'shish</a>
+    </div>
+  </header>
+
+  {% if booking_dashboard %}
+    <div class="renthub-kpi-grid">
+      <div class="renthub-kpi-card">
+        <div class="renthub-muted">Bugungi yangi buyurtmalar</div>
+        <strong class="renthub-kpi-value">{{ booking_dashboard.new_today }}</strong>
+      </div>
+      <div class="renthub-kpi-card">
+        <div class="renthub-muted">To'lov kutilmoqda</div>
+        <strong class="renthub-kpi-value">{{ booking_dashboard.waiting_payment }}</strong>
+      </div>
+      <div class="renthub-kpi-card">
+        <div class="renthub-muted">Shu oydagi daromad</div>
+        <strong class="renthub-kpi-value">{{ booking_dashboard.monthly_revenue|floatformat:"0" }} so'm</strong>
+      </div>
+    </div>
+  {% endif %}
+
+  <div class="renthub-dashboard-grid">
+    <section class="renthub-chart" aria-labelledby="occupancy-heading">
+      <div class="renthub-card-heading">
+        <div>
+          <h2 id="occupancy-heading">Bandlik va daromad</h2>
+          <div class="renthub-muted">Oxirgi 90 kun</div>
+        </div>
+      </div>
+      {% if dashboard_chart %}
+        <canvas id="renthub-bubble-chart"></canvas>
+      {% else %}
+        <div class="renthub-empty">Hozircha bandlik ma'lumotlari yo'q.</div>
+      {% endif %}
+    </section>
+
+    <aside class="renthub-attention" aria-labelledby="attention-heading">
+      <div class="renthub-card-heading">
+        <h2 id="attention-heading">Diqqat talab qiladi</h2>
+      </div>
+      {% for item in dashboard_attention %}
+        <a class="renthub-attention-row" href="{{ item.url }}">
+          <span class="renthub-attention-icon material-symbols-outlined">{{ item.icon }}</span>
+          <span>
+            <strong>{{ item.title }}</strong>
+            <small>{{ item.reason }}</small>
+          </span>
+          <span class="renthub-attention-count">{{ item.count }}</span>
+        </a>
+      {% endfor %}
+      <div style="margin-top:12px;text-align:right">
+        <a class="renthub-button" href="{% url 'admin:rent_booking_changelist' %}">Hammasini ko'rish</a>
+      </div>
+    </aside>
+  </div>
+
+  <section class="renthub-table-card" aria-labelledby="listings-heading">
+    <div class="renthub-card-heading">
+      <div>
+        <h2 id="listings-heading">E'lonlar ko'rsatkichlari</h2>
+        <div class="renthub-muted">Shu oy · daromad bo'yicha</div>
+      </div>
+      <span class="renthub-muted">{{ dashboard_period }}</span>
+    </div>
+    {% if dashboard_table %}
+      <table>
+        <thead>
+          <tr>
+            <th>E'lon</th>
+            <th>Turi</th>
+            <th>Daromad</th>
+            <th>Bandlik</th>
+            <th>O'rtacha ijara muddati</th>
+            <th>Bekor qilinish %</th>
+            <th>Holat</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in dashboard_table %}
+            <tr>
+              <td>
+                <strong>{{ row.name }}</strong>
+                <div class="renthub-muted">{{ row.place }}</div>
+              </td>
+              <td>{{ row.kind }}</td>
+              <td><strong>{{ row.revenue|floatformat:"0" }} so'm</strong></td>
+              <td>
+                <div class="renthub-progress">
+                  <span class="renthub-progress-track">
+                    <span class="renthub-progress-fill{% if row.occupancy < 60 %} renthub-progress-fill--red{% elif row.occupancy < 85 %} renthub-progress-fill--yellow{% endif %}" style="display:block;width:{{ row.occupancy }}%"></span>
+                  </span>
+                  <span>{{ row.occupancy|floatformat:"0" }}%</span>
+                </div>
+              </td>
+              <td>{{ row.average_duration|floatformat:"0" }} kun</td>
+              <td>{{ row.cancel_percentage|floatformat:"1" }}%</td>
+              <td>
+                {% if row.status == "Faol" %}
+                  <span class="renthub-badge renthub-badge--green">Faol</span>
+                {% else %}
+                  <span class="renthub-badge renthub-badge--yellow">Arxiv</span>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <div class="renthub-empty">Bu oy uchun ko'rsatkich ma'lumotlari yo'q.</div>
+    {% endif %}
+  </section>
+</div>
+
+{{ dashboard_chart_json|json_script:"renthub-chart-data" }}
+<script>
+(function () {
+  if (!window.Chart) return;
+  var canvas = document.getElementById("renthub-bubble-chart");
+  if (!canvas) return;
+  var dataNode = document.getElementById("renthub-chart-data");
+  var points = dataNode ? JSON.parse(dataNode.textContent) : [];
+  var house = points.filter(function (item) { return item.kind === "house"; });
+  var car = points.filter(function (item) { return item.kind === "car"; });
+
+  function bubbleDataset(label, items, color) {
+    return {
+      label: label,
+      data: items.map(function (item) {
+        return { x: item.x, y: item.y, r: item.r, label: item.name, revenue: item.revenue };
+      }),
+      backgroundColor: color,
+      borderColor: color,
+      borderWidth: 1
+    };
+  }
+
+  new Chart(canvas, {
+    type: "bubble",
+    data: {
+      datasets: [
+        bubbleDataset("Uy", house, "rgba(76, 141, 246, 0.72)"),
+        bubbleDataset("Avtomobil", car, "rgba(233, 162, 59, 0.78)")
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        x: {
+          title: { display: true, text: "Kunlik narx" },
+          grid: { color: "#EEF1F5" }
+        },
+        y: {
+          min: 0,
+          max: 100,
+          title: { display: true, text: "Bandlik %" },
+          grid: { color: "#EEF1F5" }
+        }
+      },
+      plugins: {
+        legend: { position: "bottom" },
+        tooltip: {
+          callbacks: {
+            label: function (context) {
+              var value = context.raw;
+              return value.label + ": " + value.y + "% bandlik · " + value.revenue.toLocaleString("uz-UZ") + " so'm";
+            }
+          }
+        }
+      }
+    },
+    plugins: [{
+      id: "renthub-good-zone",
+      beforeDatasetsDraw: function (chart) {
+        var area = chart.chartArea;
+        var yScale = chart.scales.y;
+        var y = yScale.getPixelForValue(85);
+        var ctx = chart.ctx;
+        ctx.save();
+        ctx.fillStyle = "rgba(63, 182, 126, 0.10)";
+        ctx.fillRect(area.left, y, area.right - area.left, area.bottom - y);
+        ctx.restore();
+      }
+    }]
+  });
+})();
+</script>
+{% endblock %}
