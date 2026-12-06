@@ -91,6 +91,11 @@ table tbody tr:hover {
   color: #3475c7;
 }
 
+.renthub-badge--gray {
+  background: #f1f3f5;
+  color: #64748b;
+}
+
 .renthub-form-card,
 .renthub-card {
   background: var(--renthub-card);
@@ -394,5 +399,189 @@ textarea:focus-visible {
 
   .renthub-table-card table {
     min-width: 760px;
+  }
+}
+
+.renthub-list-summary,
+.renthub-change-summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  margin: 0 0 12px;
+  color: var(--renthub-muted);
+  font-size: 12px;
+}
+
+.renthub-list-summary {
+  border-bottom: 1px solid var(--renthub-border);
+}
+
+.renthub-change-summary {
+  padding: 12px 14px;
+  border: 1px solid #dbe7f7;
+  border-radius: 12px;
+  background: #f4f8fe;
+  color: #4b647f;
+}
+
+.renthub-change-summary strong {
+  color: var(--renthub-text);
+}
+
+#changelist table tbody tr {
+  height: 44px;
+  transition: background-color 120ms ease;
+}
+
+#changelist table tbody tr:hover {
+  background: #f8fafc;
+}
+
+#changelist table th,
+#changelist table td {
+  border-color: var(--renthub-border);
+  font-variant-numeric: tabular-nums;
+  vertical-align: middle;
+}
+
+#changelist-search,
+.search-form,
+.search-container {
+  min-height: 38px;
+}
+
+.change-form .aligned label,
+.change-form .fieldBox label {
+  color: var(--renthub-text);
+  font-weight: 600;
+}
+
+.change-form fieldset,
+.change-form .module {
+  border: 1px solid var(--renthub-border);
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(17, 21, 28, 0.04);
+}
+
+.change-form input,
+.change-form select,
+.change-form textarea {
+  border-radius: 8px !important;
+}
+
+.change-form .form-row {
+  gap: 16px;
+}
+
+.change-form .related-widget-wrapper {
+  align-items: center;
+}
+
+.change-form .fieldBox {
+  min-width: 0;
+}
+
+.renthub-amenities {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.renthub-amenity-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 6px 10px;
+  border: 1px solid var(--renthub-border);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--renthub-text);
+  cursor: pointer;
+  user-select: none;
+}
+
+.renthub-amenity-chip.is-selected {
+  border-color: var(--renthub-primary);
+  background: var(--renthub-primary);
+  color: #fff;
+}
+
+.renthub-amenity-count {
+  margin-left: 6px;
+  color: var(--renthub-muted);
+  font-size: 12px;
+}
+
+#submit-row {
+  position: sticky;
+  bottom: 0;
+  z-index: 40;
+  margin: 16px -16px -16px;
+  border-top: 1px solid var(--renthub-border);
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 -8px 24px rgba(17, 21, 28, 0.05);
+  backdrop-filter: blur(10px);
+}
+
+#submit-row::before {
+  content: "O'zgarishlar saqlanishini xohlaysizmi?";
+  position: absolute;
+  left: 16px;
+  bottom: 20px;
+  color: var(--renthub-muted);
+  font-size: 12px;
+}
+
+#renthub-add-dialog {
+  width: min(1120px, calc(100vw - 32px));
+  height: min(820px, calc(100vh - 32px));
+  padding: 0;
+  border: 1px solid var(--renthub-border);
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 24px 80px rgba(17, 21, 28, 0.24);
+}
+
+#renthub-add-dialog::backdrop {
+  background: rgba(17, 21, 28, 0.38);
+  backdrop-filter: blur(2px);
+}
+
+#renthub-add-dialog iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+#renthub-add-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 2;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--renthub-border);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--renthub-text);
+  cursor: pointer;
+}
+
+@media (max-width: 640px) {
+  #submit-row::before {
+    display: none;
+  }
+
+  #renthub-add-dialog {
+    width: calc(100vw - 16px);
+    height: calc(100vh - 16px);
+  }
+
+  .change-form fieldset,
+  .change-form .module {
+    border-radius: 10px;
   }
 }

@@ -24,6 +24,35 @@ admin.site.index_title = "Hamma ishni shu yerdan boshqaring"
 admin.site.index_template = "admin/index.html"
 
 
+class RentHubAdminMixin:
+    list_fullwidth = True
+    list_disable_select_all = False
+    list_filter_submit = True
+    list_horizontal_scrollbar_top = True
+    list_per_page = 25
+    change_form_show_cancel_button = True
+    change_form_before_template = "rent_admin/change_summary.html"
+    list_before_template = "rent_admin/list_summary.html"
+    compressed_fields = True
+
+    def changelist_view(self, request, extra_context=None):
+        extra_context = extra_context or {}
+        extra_context.setdefault("renthub_summary", self._get_changelist_summary(request))
+        return super().changelist_view(request, extra_context=extra_context)
+
+    def _get_changelist_summary(self, request):
+        queryset = self.get_queryset(request)
+        total = queryset.count()
+        field_names = {field.name for field in queryset.model._meta.get_fields()}
+        active = queryset.filter(is_active=True).count() if "is_active" in field_names else None
+        unseen = queryset.filter(is_seen=False).count() if "is_seen" in field_names else None
+        if unseen is not None:
+            return f"{total} ta yozuv · {unseen} tasi e'tibor talab qiladi"
+        if active is not None:
+            return f"{total} ta yozuv · {active} tasi faol"
+        return f"{total} ta yozuv"
+
+
 def unseen_client_count(request):
     return Client.objects.filter(is_seen=False).count()
 
@@ -67,14 +96,14 @@ class SeasonalPriceInline(TabularInline):
 
 
 @admin.register(Region)
-class RegionAdmin(ModelAdmin):
+class RegionAdmin(RentHubAdminMixin, ModelAdmin):
     list_display = ("name", "is_active")
     list_filter = ("is_active",)
     search_fields = ("name",)
 
 
 @admin.register(City)
-class CityAdmin(ModelAdmin):
+class CityAdmin(RentHubAdminMixin, ModelAdmin):
     list_display = ("name", "region", "is_active")
     list_filter = ("region", "is_active")
     search_fields = ("name", "region__name")
@@ -82,7 +111,7 @@ class CityAdmin(ModelAdmin):
 
 
 @admin.register(Category)
-class CategoryAdmin(ModelAdmin):
+class CategoryAdmin(RentHubAdminMixin, ModelAdmin):
     list_display = ("name_uz", "kind", "slug", "is_active")
     list_filter = ("kind", "is_active")
     search_fields = ("name_uz", "name_ru", "name_en", "slug")
@@ -90,14 +119,14 @@ class CategoryAdmin(ModelAdmin):
 
 
 @admin.register(Amenity)
-class AmenityAdmin(ModelAdmin):
+class AmenityAdmin(RentHubAdminMixin, ModelAdmin):
     list_display = ("name_uz", "kind", "icon")
     list_filter = ("kind",)
     search_fields = ("name_uz", "name_ru", "name_en")
 
 
 @admin.register(CarBrand)
-class CarBrandAdmin(ModelAdmin):
+class CarBrandAdmin(RentHubAdminMixin, ModelAdmin):
     list_display = ("name", "logo_preview")
     search_fields = ("name",)
 
@@ -106,7 +135,7 @@ class CarBrandAdmin(ModelAdmin):
         return format_html('<img src="{}" style="height:36px">', obj.logo.url) if obj.logo else "-"
 
 
-class ListingBaseAdmin(ModelAdmin):
+class ListingBaseAdmin(RentHubAdminMixin, ModelAdmin):
     list_display = ("thumb", "title", "city", "category", "price_per_day", "is_featured", "is_active")
     list_editable = ("is_featured", "is_active")
     list_filter = ("is_active", "is_featured", "region", "city", "category")
@@ -167,7 +196,7 @@ class ListingAdmin(ListingBaseAdmin):
         return super().get_queryset(request)
 
 
-class BookingAdminBase(ModelAdmin):
+class BookingAdminBase(RentHubAdminMixin, ModelAdmin):
     list_display = ("number", "name", "phone", "listing_preview", "date_from", "date_to", "total",
                     "payment_method", "payment_status_badge", "status_badge", "created")
     list_filter = (
@@ -212,16 +241,24 @@ class BookingAdminBase(ModelAdmin):
 
     @display(description="To'lov holati")
     def payment_status_badge(self, obj):
-        colors = {"paid": "#15803d", "awaiting_confirmation": "#b45309", "refunded": "#6b7280"}
-        color = colors.get(obj.payment_status, "#b91c1c")
+        tone = {
+            "paid": "green",
+            "awaiting_confirmation": "yellow",
+            "refunded": "gray",
+        }.get(obj.payment_status, "red")
         label = "Tasdiqlang" if obj.payment_status == "awaiting_confirmation" else obj.get_payment_status_display()
-        return format_html('<span style="color:white;background:{};padding:3px 8px;border-radius:99px">{}</span>', color, label)
+        return format_html('<span class="renthub-badge renthub-badge--{}">{}</span>', tone, label)
 
     @display(description="Buyurtma holati")
     def status_badge(self, obj):
-        colors = {"new": "#2563eb", "confirmed": "#15803d", "in_progress": "#b45309", "completed": "#475569", "cancelled": "#b91c1c"}
-        color = colors.get(obj.status, "#475569")
-        return format_html('<span style="color:white;background:{};padding:3px 8px;border-radius:99px">{}</span>', color, obj.get_status_display())
+        tone = {
+            "new": "blue",
+            "confirmed": "green",
+            "in_progress": "yellow",
+            "completed": "gray",
+            "cancelled": "red",
+        }.get(obj.status, "gray")
+        return format_html('<span class="renthub-badge renthub-badge--{}">{}</span>', tone, obj.get_status_display())
 
     @action(description="Tanlanganlarni tasdiqlash")
     def confirm(self, request, queryset):
@@ -488,7 +525,7 @@ class NewBookingAdmin(BookingAdminBase):
 
 
 @admin.register(PaymentMethod)
-class PaymentMethodAdmin(ModelAdmin):
+class PaymentMethodAdmin(RentHubAdminMixin, ModelAdmin):
     list_display = ("label", "type", "bank_name", "is_active", "order")
     list_filter = ("type", "is_active")
     search_fields = ("label", "bank_name", "holder_name", "card_number")
@@ -501,14 +538,14 @@ class PaymentMethodAdmin(ModelAdmin):
 
 
 @admin.register(Review)
-class ReviewAdmin(ModelAdmin):
+class ReviewAdmin(RentHubAdminMixin, ModelAdmin):
     list_display = ("listing", "user", "rating", "created")
     list_filter = ("rating",)
     search_fields = ("listing__title", "comment", "user__username")
 
 
 @admin.register(Client)
-class ClientAdmin(ModelAdmin):
+class ClientAdmin(RentHubAdminMixin, ModelAdmin):
     list_display = ("name", "phone", "interest", "status_badge", "created")
     list_filter = ("status", "interest", ("created", admin.DateFieldListFilter))
     search_fields = ("name", "phone")
@@ -519,12 +556,8 @@ class ClientAdmin(ModelAdmin):
 
     @display(description="Holat")
     def status_badge(self, obj):
-        colors = {"new": "#dc2626", "contacted": "#d97706", "closed": "#059669"}
-        return format_html(
-            '<span style="color:white;background:{};padding:3px 8px;border-radius:99px">{}</span>',
-            colors[obj.status],
-            obj.get_status_display(),
-        )
+        tone = {"new": "red", "contacted": "yellow", "closed": "green"}[obj.status]
+        return format_html('<span class="renthub-badge renthub-badge--{}">{}</span>', tone, obj.get_status_display())
 
     def get_readonly_fields(self, request, obj=None):
         if obj:
@@ -560,7 +593,7 @@ class ClientAdmin(ModelAdmin):
 
 
 @admin.register(SiteSettings)
-class SettingsAdmin(ModelAdmin):
+class SettingsAdmin(RentHubAdminMixin, ModelAdmin):
     def has_add_permission(self, request):
         return not SiteSettings.objects.exists()
     def has_delete_permission(self, request, obj=None):

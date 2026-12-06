@@ -111,6 +111,20 @@ class BookingAdminAndPaymentTests(TestCase):
         self.assertContains(response, "Bugungi yangi buyurtmalar")
         self.assertContains(response, "Yangi buyurtmalar")
 
+    def test_admin_list_and_form_use_renthub_summary_templates(self):
+        self.make_booking(status="new")
+        self.client.force_login(self.superuser)
+
+        list_response = self.client.get(reverse("admin:rent_booking_changelist"))
+        form_response = self.client.get(reverse("admin:rent_house_add"))
+
+        self.assertEqual(list_response.status_code, 200)
+        self.assertContains(list_response, "renthub-list-summary")
+        self.assertContains(list_response, "ta yozuv")
+        self.assertEqual(form_response.status_code, 200)
+        self.assertContains(form_response, "renthub-change-summary")
+        self.assertContains(form_response, "Bekor qilish")
+
     def test_admin_order_labels_and_favorites_visibility(self):
         self.make_booking(payment_status="awaiting_confirmation")
         self.client.force_login(self.superuser)
