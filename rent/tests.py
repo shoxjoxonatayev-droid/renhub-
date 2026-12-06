@@ -5,6 +5,7 @@ from django.contrib import admin
 from django.contrib.auth import get_user_model
 from django.conf import settings
 from django.core.management import call_command
+from django.template.loader import render_to_string
 from django.test import RequestFactory, TestCase
 from django.urls import reverse
 from django.utils import timezone
@@ -109,6 +110,45 @@ class BookingAdminAndPaymentTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Bugungi yangi buyurtmalar")
         self.assertContains(response, "Yangi buyurtmalar")
+
+    def test_admin_order_labels_and_favorites_visibility(self):
+        self.make_booking(payment_status="awaiting_confirmation")
+        self.client.force_login(self.superuser)
+
+        response = self.client.get(reverse("admin:rent_newbooking_changelist"))
+
+        self.assertContains(response, "Ishga tushirish")
+        self.assertContains(response, "Tasdiqlang")
+        self.assertNotContains(response, ">Run<")
+
+        app_response = self.client.get(reverse("admin:app_list", kwargs={"app_label": "rent"}))
+
+        self.assertEqual(app_response.status_code, 200)
+        self.assertNotContains(app_response, "Sevimlilar")
+
+    def test_all_applications_menu_hides_users_and_groups(self):
+        request = RequestFactory().get(reverse("admin:index"))
+        request.user = self.superuser
+        html = render_to_string(
+            "unfold/helpers/app_list_all.html",
+            {
+                "sidebar_show_all_applications": True,
+                "app_list": admin.site.get_app_list(request),
+            },
+        )
+
+        self.assertNotIn(reverse("admin:auth_group_changelist"), html)
+        self.assertNotIn(reverse("admin:auth_user_changelist"), html)
+
+    def test_contact_settings_api_returns_requested_details(self):
+        response = self.client.get("/api/settings/")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["phone"], "+998 90 434 33 35")
+        self.assertEqual(response.data["telegram"], "otoboyev_sh")
+        self.assertEqual(response.data["instagram"], "otoboyev_sh")
+        self.assertEqual(response.data["address"], "Xorazm viloyati, Xiva shahri")
+        self.assertEqual(response.data["work_hours"], "8:00 dan 23:00 gacha")
 
     def test_robots_txt_disallows_configured_admin_route(self):
         response = self.client.get(reverse("robots"))

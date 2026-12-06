@@ -40,6 +40,9 @@ class Command(BaseCommand):
         SiteSettings.objects.update_or_create(
             pk=1,
             defaults={
+                "houses_banner_url": "/static/banners/houses.webp",
+                "cars_banner_url": "/static/banners/cars.webp",
+                "contact_banner_url": "/static/banners/contact.webp",
                 "hero_url": unsplash(HOUSE_PHOTOS[0]),
             },
         )

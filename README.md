@@ -12,6 +12,7 @@ python manage.py runserver
 - Sayt: http://127.0.0.1:8000/  | Admin panel: http://127.0.0.1:8000/admin/
 - Admin'da: uylar/avtomobillar, yangi va barcha buyurtmalar, to'lov usullari va sayt sozlamalari boshqariladi. Qabul qiluvchi karta ma'lumotlarini "To'lov usullari"dan kiriting.
 - Buyurtma oqimi: mijoz sana va kontaktlarini kiritadi, naqd yoki faol onlayn usulni tanlaydi; karta to'lovi uchun qabul qiluvchi rekvizitlari, summa va muddat ko'rsatiladi, chek yuborilgach holat admin tasdig'ini kutadi.
+- Aloqa va ijara buyurtmasi qoralamalari, shuningdek oxirgi buyurtma qidiruvi brauzerning `localStorage` xotirasida saqlanadi; aloqa yoki buyurtma muvaffaqiyatli yuborilgach tegishli qoralama o'chiriladi.
 - To'lov API: `GET /api/payment-methods/`, `POST /api/bookings/`, `GET /api/orders/<number>/?token=<access_token>`, `POST /api/orders/<number>/receipt/?token=<access_token>` (multipart, `receipt` maydoni), hamda raqam+telefon orqali status uchun `POST /api/orders/lookup/`.
 - Tekshiruv: `python manage.py test rent` (to'lov oqimi, rasm validatsiyasi, token va sana to'qnashuvi testlari).
 - Telegram xabarlari uchun `.env` ichida `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, `PUBLIC_BASE_URL` ni sozlang.

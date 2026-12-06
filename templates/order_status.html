@@ -75,7 +75,20 @@
     <script>
         const form=document.querySelector("#lookup-form");
         const result=document.querySelector("#result");
+        const draftKey="renthub.order-lookup-draft";
         const safe=value=>String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
+        try{
+            const saved=JSON.parse(localStorage.getItem(draftKey)||"null");
+            if(saved&&typeof saved==="object"){
+                if(typeof saved.number==="string")form.elements.number.value=saved.number;
+                if(typeof saved.phone==="string")form.elements.phone.value=saved.phone;
+            }
+        }catch(error){console.error("Saqlangan buyurtma qidiruv ma'lumotlarini o'qib bo'lmadi.",error)}
+        function persistLookupDraft(){
+            try{localStorage.setItem(draftKey,JSON.stringify({number:form.elements.number.value,phone:form.elements.phone.value}))}
+            catch(error){console.error("Buyurtma qidiruv ma'lumotlarini brauzer xotirasiga saqlab bo'lmadi.",error)}
+        }
+        form.addEventListener("input",persistLookupDraft);
         function paymentText(status){
             if(status==="awaiting_confirmation")return "To'lov tekshirilmoqda";
             if(status==="paid")return "To'lov qabul qilindi";

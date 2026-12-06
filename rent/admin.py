@@ -9,7 +9,7 @@ from unfold.admin import ModelAdmin, TabularInline
 
 from .models import (
     Amenity, Booking, Car, CarBrand, CarDetails, Category, City, Client,
-    Favorite, House, HouseDetails, Listing, ListingAttribute, NewBooking,
+    House, HouseDetails, Listing, ListingAttribute, NewBooking,
     PaymentMethod, Photo, Region, Review, SeasonalPrice, SiteSettings,
 )
 
@@ -209,7 +209,8 @@ class BookingAdminBase(ModelAdmin):
     def payment_status_badge(self, obj):
         colors = {"paid": "#15803d", "awaiting_confirmation": "#b45309", "refunded": "#6b7280"}
         color = colors.get(obj.payment_status, "#b91c1c")
-        return format_html('<span style="color:white;background:{};padding:3px 8px;border-radius:99px">{}</span>', color, obj.get_payment_status_display())
+        label = "Tasdiqlang" if obj.payment_status == "awaiting_confirmation" else obj.get_payment_status_display()
+        return format_html('<span style="color:white;background:{};padding:3px 8px;border-radius:99px">{}</span>', color, label)
 
     @admin.display(description="Buyurtma holati")
     def status_badge(self, obj):
@@ -315,11 +316,6 @@ class ReviewAdmin(ModelAdmin):
     list_display = ("listing", "user", "rating", "created")
     list_filter = ("rating",)
     search_fields = ("listing__title", "comment", "user__username")
-
-
-@admin.register(Favorite)
-class FavoriteAdmin(ModelAdmin):
-    list_display = ("user", "listing", "created")
 
 
 @admin.register(Client)

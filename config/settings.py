@@ -42,6 +42,7 @@ TEMPLATES = [{"BACKEND": "django.template.backends.django.DjangoTemplates", "DIR
 DATABASES = {"default": {"ENGINE": "django.db.backends.sqlite3", "NAME": B / "db.sqlite3"}}
 LANGUAGE_CODE = "uz"; TIME_ZONE = "Asia/Tashkent"; USE_TZ = True
 STATIC_URL = "/static/"; STATIC_ROOT = B / "staticfiles"
+STATICFILES_DIRS = [B / "static"]
 MEDIA_URL = "/media/"; MEDIA_ROOT = B / "media"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 REST_FRAMEWORK = {"DEFAULT_AUTHENTICATION_CLASSES": [],
