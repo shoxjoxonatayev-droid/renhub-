@@ -6,6 +6,7 @@ from django.http import HttpResponse
 from django.utils.html import format_html
 from django.utils import timezone
 from unfold.admin import ModelAdmin, TabularInline
+from unfold.decorators import action, display
 
 from .models import (
     Amenity, Booking, Car, CarBrand, CarDetails, Category, City, Client,
@@ -29,7 +30,7 @@ class PhotoInline(TabularInline):
     fields = ("area", "room_name", "image", "url", "caption", "order", "preview")
     readonly_fields = ("preview",)
 
-    @admin.display(description="Ko'rinish")
+    @display(description="Ko'rinish")
     def preview(self, obj):
         if not obj.pk:
             return "-"
@@ -96,7 +97,7 @@ class CarBrandAdmin(ModelAdmin):
     list_display = ("name", "logo_preview")
     search_fields = ("name",)
 
-    @admin.display(description="Logo")
+    @display(description="Logo")
     def logo_preview(self, obj):
         return format_html('<img src="{}" style="height:36px">', obj.logo.url) if obj.logo else "-"
 
@@ -116,7 +117,7 @@ class ListingBaseAdmin(ModelAdmin):
         ("Qulayliklar", {"fields": ("amenities",)}),
     )
 
-    @admin.display(description="Rasm")
+    @display(description="Rasm")
     def thumb(self, obj):
         photo = obj.photos.first()
         if photo:
@@ -185,7 +186,7 @@ class BookingAdminBase(ModelAdmin):
         ("Vaqt", {"fields": ("created",)}),
     )
 
-    @admin.display(description="E'lon")
+    @display(description="E'lon")
     def listing_preview(self, obj):
         photo = obj.listing.photos.first()
         if not photo:
@@ -199,26 +200,26 @@ class BookingAdminBase(ModelAdmin):
             obj.listing.title,
         )
 
-    @admin.display(description="Chek")
+    @display(description="Chek")
     def receipt_preview(self, obj):
         if not obj.receipt:
             return "-"
         return format_html('<a href="{}" target="_blank"><img src="{}" style="max-height:180px;max-width:280px"></a>', obj.receipt.url, obj.receipt.url)
 
-    @admin.display(description="To'lov holati")
+    @display(description="To'lov holati")
     def payment_status_badge(self, obj):
         colors = {"paid": "#15803d", "awaiting_confirmation": "#b45309", "refunded": "#6b7280"}
         color = colors.get(obj.payment_status, "#b91c1c")
         label = "Tasdiqlang" if obj.payment_status == "awaiting_confirmation" else obj.get_payment_status_display()
         return format_html('<span style="color:white;background:{};padding:3px 8px;border-radius:99px">{}</span>', color, label)
 
-    @admin.display(description="Buyurtma holati")
+    @display(description="Buyurtma holati")
     def status_badge(self, obj):
         colors = {"new": "#2563eb", "confirmed": "#15803d", "in_progress": "#b45309", "completed": "#475569", "cancelled": "#b91c1c"}
         color = colors.get(obj.status, "#475569")
         return format_html('<span style="color:white;background:{};padding:3px 8px;border-radius:99px">{}</span>', color, obj.get_status_display())
 
-    @admin.action(description="Tanlanganlarni tasdiqlash")
+    @action(description="Tanlanganlarni tasdiqlash")
     def confirm(self, request, queryset):
         count = 0
         for booking in queryset:
@@ -228,11 +229,11 @@ class BookingAdminBase(ModelAdmin):
                 count += 1
         self.message_user(request, f"{count} ta buyurtma tasdiqlandi (sanasi kesishganlari o'tkazib yuborildi).")
 
-    @admin.action(description="Tanlanganlarni bekor qilish")
+    @action(description="Tanlanganlarni bekor qilish")
     def cancel(self, request, queryset):
         queryset.update(status="cancelled")
 
-    @admin.action(description="To'lov qabul qilindi")
+    @action(description="To'lov qabul qilindi")
     def mark_paid(self, request, queryset):
         updated = 0
         for booking in queryset:
@@ -243,12 +244,12 @@ class BookingAdminBase(ModelAdmin):
             updated += 1
         self.message_user(request, f"{updated} ta buyurtmada to'lov qabul qilindi.")
 
-    @admin.action(description="Yakunlangan deb belgilash")
+    @action(description="Yakunlangan deb belgilash")
     def complete(self, request, queryset):
         updated = queryset.exclude(status="cancelled").update(status="completed")
         self.message_user(request, f"{updated} ta buyurtma yakunlandi.")
 
-    @admin.action(description="CSV eksport")
+    @action(description="CSV eksport")
     def export_csv(self, request, queryset):
         response = HttpResponse(content_type="text/csv; charset=utf-8")
         response["Content-Disposition"] = 'attachment; filename="renthub-orders.csv"'
@@ -328,7 +329,7 @@ class ClientAdmin(ModelAdmin):
     fields = ("name", "phone", "email", "interest", "message", "status", "admin_note", "created")
     actions = ("mark_contacted", "mark_closed", "export_clients")
 
-    @admin.display(description="Holat")
+    @display(description="Holat")
     def status_badge(self, obj):
         colors = {"new": "#dc2626", "contacted": "#d97706", "closed": "#059669"}
         return format_html(
@@ -348,15 +349,15 @@ class ClientAdmin(ModelAdmin):
             Client.objects.filter(pk=object_id, is_seen=False).update(is_seen=True)
         return response
 
-    @admin.action(description="Bog'lanildi")
+    @action(description="Bog'lanildi")
     def mark_contacted(self, request, queryset):
         queryset.update(status="contacted")
 
-    @admin.action(description="Yopildi")
+    @action(description="Yopildi")
     def mark_closed(self, request, queryset):
         queryset.update(status="closed")
 
-    @admin.action(description="CSV eksport")
+    @action(description="CSV eksport")
     def export_clients(self, request, queryset):
         response = HttpResponse(content_type="text/csv")
         response["Content-Disposition"] = "attachment; filename=mijozlar.csv"

@@ -1,0 +1,123 @@
+:root {
+  --renthub-bg: #eef1f5;
+  --renthub-card: #ffffff;
+  --renthub-border: #e4e7ec;
+  --renthub-text: #11151c;
+  --renthub-muted: #6b7280;
+  --renthub-primary: #151922;
+  --renthub-yellow: #e9a23b;
+  --renthub-green: #3fb67e;
+  --renthub-red: #e5636b;
+  --renthub-blue: #4c8df6;
+}
+
+html,
+body {
+  background: var(--renthub-bg);
+  color: var(--renthub-text);
+  font-family: Inter, Geist, "Segoe UI", Arial, sans-serif;
+  font-size: 13px;
+}
+
+.border,
+[class*="border"] {
+  border-color: var(--renthub-border) !important;
+}
+
+.rounded-default,
+.rounded,
+.rounded-lg,
+.rounded-xl {
+  border-radius: 12px !important;
+}
+
+.shadow-xs,
+.shadow-sm {
+  box-shadow: 0 1px 2px rgba(17, 21, 28, 0.04) !important;
+}
+
+.renthub-page-summary,
+.renthub-muted {
+  color: var(--renthub-muted);
+  font-size: 12px;
+}
+
+.renthub-page-summary {
+  margin-top: 4px;
+}
+
+table th,
+table td {
+  height: 44px;
+  vertical-align: middle;
+  font-variant-numeric: tabular-nums;
+}
+
+table tbody tr {
+  transition: background-color 120ms ease;
+}
+
+table tbody tr:hover {
+  background: #f8fafc;
+}
+
+.renthub-badge {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 3px 8px;
+  font-size: 12px;
+  line-height: 18px;
+  white-space: nowrap;
+}
+
+.renthub-badge--green {
+  background: #e8f7ef;
+  color: #27865a;
+}
+
+.renthub-badge--yellow {
+  background: #fff4df;
+  color: #a66a12;
+}
+
+.renthub-badge--red {
+  background: #fdebec;
+  color: #b94a51;
+}
+
+.renthub-badge--blue {
+  background: #edf4ff;
+  color: #3475c7;
+}
+
+.renthub-form-card,
+.renthub-card {
+  background: var(--renthub-card);
+  border: 1px solid var(--renthub-border);
+  border-radius: 12px;
+  box-shadow: 0 1px 2px rgba(17, 21, 28, 0.04);
+}
+
+.renthub-card {
+  padding: 20px;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid rgba(76, 141, 246, 0.38);
+  outline-offset: 2px;
+}
+
+@media (max-width: 1024px) {
+  table {
+    font-size: 12px;
+  }
+
+  .renthub-card {
+    padding: 16px;
+  }
+}

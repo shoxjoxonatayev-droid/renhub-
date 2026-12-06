@@ -1,6 +1,7 @@
 import os
 from pathlib import Path
 from django.core.exceptions import ImproperlyConfigured
+from django.templatetags.static import static
 from django.urls import reverse_lazy
 from dotenv import load_dotenv
 
@@ -29,7 +30,8 @@ SECURE_HSTS_INCLUDE_SUBDOMAINS = not DEBUG
 SECURE_HSTS_PRELOAD = not DEBUG
 SECURE_CONTENT_TYPE_NOSNIFF = True
 SECURE_REFERRER_POLICY = "same-origin"
-INSTALLED_APPS = ["unfold", "django.contrib.admin", "django.contrib.auth", "django.contrib.contenttypes",
+INSTALLED_APPS = ["unfold", "unfold.contrib.filters", "unfold.contrib.forms", "unfold.contrib.inlines",
+    "django.contrib.admin", "django.contrib.auth", "django.contrib.contenttypes",
     "django.contrib.sessions", "django.contrib.messages", "django.contrib.staticfiles", "rest_framework", "rent.apps.RentConfig"]
 MIDDLEWARE = ["django.middleware.security.SecurityMiddleware", "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware", "django.middleware.csrf.CsrfViewMiddleware",
@@ -56,11 +58,67 @@ REST_FRAMEWORK = {"DEFAULT_AUTHENTICATION_CLASSES": [],
 UNFOLD = {
     "SITE_TITLE": "RentHub boshqaruv paneli",
     "SITE_HEADER": "RentHub",
+    "SITE_SUBHEADER": "Admin",
+    "SITE_URL": None,
+    "SHOW_VIEW_ON_SITE": False,
+    "SHOW_HISTORY": True,
+    "SHOW_BACK_BUTTON": True,
+    "BORDER_RADIUS": "12px",
     "DASHBOARD_CALLBACK": "rent.admin.dashboard_callback",
+    "COLORS": {
+        "base": {
+            "50": "#F7F8FA",
+            "100": "#EEF1F5",
+            "200": "#E4E7EC",
+            "300": "#D1D5DB",
+            "400": "#9CA3AF",
+            "500": "#6B7280",
+            "600": "#4B5563",
+            "700": "#374151",
+            "800": "#1F2937",
+            "900": "#11151C",
+            "950": "#0B0E13",
+        },
+        "primary": {
+            "50": "#EFF6FF",
+            "100": "#DBEAFE",
+            "200": "#BFDBFE",
+            "300": "#93C5FD",
+            "400": "#60A5FA",
+            "500": "#4C8DF6",
+            "600": "#2563EB",
+            "700": "#1D4ED8",
+            "800": "#1E40AF",
+            "900": "#151922",
+            "950": "#0B0F18",
+        },
+        "font": {
+            "subtle-light": "#6B7280",
+            "subtle-dark": "#9CA3AF",
+            "default-light": "#374151",
+            "default-dark": "#E5E7EB",
+            "important-light": "#11151C",
+            "important-dark": "#F9FAFB",
+        },
+    },
+    "STYLES": [
+        lambda request: static("admin/css/renthub-admin.css"),
+    ],
     "SIDEBAR": {
         "show_search": True,
-        "show_all_applications": True,
+        "show_all_applications": False,
+        "rail": False,
         "navigation": [
+            {
+                "title": "Boshqaruv",
+                "items": [
+                    {
+                        "title": "Dashboard",
+                        "icon": "dashboard",
+                        "link": reverse_lazy("admin:index"),
+                    },
+                ],
+            },
             {
                 "title": "Buyurtmalar",
                 "items": [
@@ -78,12 +136,57 @@ UNFOLD = {
                 ],
             },
             {
-                "title": "To'lov sozlamalari",
+                "title": "Katalog",
+                "items": [
+                    {
+                        "title": "Uylar",
+                        "icon": "villa",
+                        "link": reverse_lazy("admin:rent_house_changelist"),
+                    },
+                    {
+                        "title": "Avtomobillar",
+                        "icon": "directions_car",
+                        "link": reverse_lazy("admin:rent_car_changelist"),
+                    },
+                    {
+                        "title": "Kategoriyalar",
+                        "icon": "category",
+                        "link": reverse_lazy("admin:rent_category_changelist"),
+                    },
+                    {
+                        "title": "Qulayliklar",
+                        "icon": "tune",
+                        "link": reverse_lazy("admin:rent_amenity_changelist"),
+                    },
+                    {
+                        "title": "Viloyatlar",
+                        "icon": "location_on",
+                        "link": reverse_lazy("admin:rent_region_changelist"),
+                    },
+                    {
+                        "title": "Shaharlar",
+                        "icon": "apartment",
+                        "link": reverse_lazy("admin:rent_city_changelist"),
+                    },
+                ],
+            },
+            {
+                "title": "Sayt",
                 "items": [
                     {
                         "title": "To'lov usullari",
                         "icon": "payments",
                         "link": reverse_lazy("admin:rent_paymentmethod_changelist"),
+                    },
+                    {
+                        "title": "Sayt sozlamalari",
+                        "icon": "settings",
+                        "link": reverse_lazy("admin:rent_sitesettings_changelist"),
+                    },
+                    {
+                        "title": "Sharhlar",
+                        "icon": "rate_review",
+                        "link": reverse_lazy("admin:rent_review_changelist"),
                     },
                 ],
             },
