@@ -1,5 +1,9 @@
-Django>=5.2
+Django>=5.2,<6.0
 djangorestframework>=3.18
 Pillow>=10
 django-unfold>=0.60
 python-dotenv>=1.0
+gunicorn>=23.0
+whitenoise>=6.9
+dj-database-url>=2.3
+psycopg[binary]>=3.2

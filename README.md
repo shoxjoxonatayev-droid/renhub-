@@ -21,3 +21,26 @@ python manage.py runserver
 - Demo rasmlar Unsplash havolalari; o'zingizniki bilan almashtiring (admin'da rasm yuklang).
 - Admin'da "Sayt sozlamalari" bo'limidan hero va kelajak sahifa banner rasmlarini (`ImageField`) yoki ularning URL zaxiralarini yuklang/almashtiring. Rasmlar uchun tavsiya: WebP, har biri 200 KB gacha.
 - Production: `DEBUG=0`, kuchli `SECRET_KEY`, aniq `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS`, HTTPS va `SECURE_SSL_REDIRECT=1` sozlang. Demo admin paroli `admin12345` — productionda albatta o'zgartiring. Gunicorn + nginx ishlating.
+
+
+## GitHub va internetga joylash
+
+**Muhim:** GitHub kodni saqlaydi, lekin Django serverini ishga tushirmaydi. Saytni internetda ishlatish uchun backend hosting kerak. Ushbu loyihaga Render konfiguratsiyasi qo'shildi (`render.yaml`, `build.sh`, `Procfile`).
+
+1. Ushbu papkadagi yangilangan fayllarni GitHub repozitoriyingizga yuklang.
+2. Render'da **New + → Blueprint** ni tanlang va shu GitHub repozitoriyni ulang.
+3. Render `render.yaml` orqali `renthub` web service va PostgreSQL bazasini yaratadi.
+4. Deploy tugagach, Render bergan `https://...onrender.com` manzilini oching.
+5. Admin uchun Render Shell'da quyidagini bajaring:
+   `python manage.py createsuperuser`
+6. Sayt ishlagach admin manzili: `https://SIZNING-DOMEN.onrender.com/admin/`
+
+Agar hosting Render emas, Vercel yoki boshqa platforma bo'lsa, shu platformaning sozlamalari alohida kerak bo'ladi. GitHub Pages Django backend'ni ishga tushira olmaydi.
+
+### 404 xatosini tekshirish
+
+Brauzer DevTools → **Network** bo'limida 404 qaytargan so'rovning to'liq URL'ini ko'ring. Ushbu loyiha API yo'llari `/api/settings/`, `/api/listings/`, `/api/payment-methods/` va boshqalar; ular Django serverida ishlaydi. Faqat GitHub repozitoriyiga yuklash bu API'larni ishga tushirmaydi.
+
+### Production eslatmasi
+
+Render free xizmatida fayl tizimi doimiy saqlanmasligi mumkin. Admin orqali yuklangan rasmlar va cheklarni deploylar orasida saqlash uchun persistent disk yoki S3-compatible storage sozlang. Maxfiy `.env` fayl, `db.sqlite3` va mijoz cheklarini GitHub'ga yuklamang.
